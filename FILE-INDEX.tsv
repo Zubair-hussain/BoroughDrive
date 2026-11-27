@@ -1,16 +1,17 @@
 File	Commit	Description
 .github/DIR.md	5fde5fdb9e47	Explain GitHub automation and point to the deployment guide.
-.github/workflows/DIR.md	7adbad227758	Describe the Pages workflow and shared website builder.
+.github/workflows/DIR.md	32d1bedafeec	Describe the Pages workflow and shared website builder.
 .github/workflows/deploy-pages.yml	a4243a65a897	Deploy the standalone demo, video and license notices to GitHub Pages.
+.github/workflows/publish-huggingface.yml	843593942ee9	Execute the benchmark notebook and publish measured outputs using restricted Hub Trusted Publishers.
 .gitignore	dccefd202570	Ignore build folders, caches and generated release containers.
 .gitlab-ci.yml	434145a0de0d	Publish the same static website with GitLab Pages on the default branch.
 BoroughSignal-Demo.html	a9b8b3e18076	Self-contained BoroughDrive HTML demo with embedded data and Three.js.
-DIRECTORY-INDEX.tsv	f3b5d63f6984	Lists all directories, their guide files, single-file Git commits and subtree counts.
+DIRECTORY-INDEX.tsv	2427f1ebe2cb	Lists all directories, their guide files, single-file Git commits and subtree counts.
 FILE-INDEX.tsv	SELF	Lists every tracked file and its individual Git commit. Resolve this row with git log for FILE-INDEX.tsv.
 LICENSE	f4bfecace182	MIT license for original software and documentation, credited to the author.
 LICENSE-CC-BY-4.0.txt	74eb1e7fe353	Complete official Creative Commons Attribution 4.0 legal text.
 LICENSE-DATA.md	371ea8622674	Define CC BY 4.0 dataset ownership, attribution, scope and source exclusions.
-README.md	0787b6456223	Introduce BoroughDrive with demo, video, contents, documentation and license links.
+README.md	76bdc979440f	Introduce BoroughDrive with demo, video, contents, documentation and license links.
 data/DIR.md	4afb936996fd	Release geometry and original synthetic fleet data.
 data/geometry/DIR.md	c36d36d19950	Normalized city centerlines, demo subsets, simulator routes and source checksums.
 data/geometry/geometry-manifest.json	af11b35f7f8a	Road counts, source provenance and geometry checksums
@@ -30,22 +31,29 @@ docs/DATA-DICTIONARY.md	40ce0f8936d6	Define simulation fields, units, provenance
 docs/DIR.md	f3ecfe9b1fd5	Field dictionary, article, verification, publishing instructions and copy for public listings.
 docs/GITHUB-PAGES.md	014ab000be1d	Explain GitHub Pages setup, video playback and deployment troubleshooting.
 docs/GITLAB.md	dd93f21cf4c8	Explain adding a GitLab remote and deploying the static site with GitLab Pages.
+docs/HUGGINGFACE.md	185efcae63c2	Explain artwork, executed notebooks, benchmarking and restricted OIDC publishing to the Hub.
 docs/LOCAL-VERIFICATION.md	46e4706b1473	Local verification results for the dataset, models, demo and silent video
 docs/PORTFOLIO.md	c13bc5580bc4	Ready-to-paste portfolio case study, metadata, thumbnail alt text and call to action.
 docs/PUBLISHING.md	e7bc4eee18d3	Prepare licensed Kaggle, Hugging Face, portfolio and website publications.
-docs/README.md	0b4753abfa98	Explain the architecture, workflows, licenses and every tracked file.
+docs/README.md	daa3be36c9c2	Explain the architecture, workflows, licenses and every tracked file.
 docs/RELEASE-GUIDE.md	a006e1bd62a2	First-read guide with package contents, verified sample metrics and Git history instructions.
 docs/SEO.md	41d5e8a0ccfd	Discoverability copy, page titles, slugs, descriptions and platform guidance.
-huggingface/DIR.md	384ed0aae8c0	Templates and helpers for separate dataset and model repositories.
+huggingface/DIR.md	f65c2709c9f0	Templates and helpers for separate dataset and model repositories.
+huggingface/benchmark-requirements.txt	452ca5a83cef	List Python dependencies for executing and publishing the benchmark notebook.
+huggingface/build_benchmark.py	584e544df88d	Generate the reproducible notebook with integrity checks, real model comparisons and charts.
 huggingface/dataset/DIR.md	5767aed31f59	Metadata, Parquet configurations, loading example and source notes.
-huggingface/dataset/README.md	1a0af0ca44b4	Dataset card declaring CC BY 4.0 with sample loading and attribution.
+huggingface/dataset/README.md	68ce8254bce6	Dataset card declaring CC BY 4.0 with sample loading and attribution.
 huggingface/model/DIR.md	6b2edff238c0	Model card and standard-library inference script.
-huggingface/model/README.md	339d0868832d	Model card declaring CC BY 4.0 with inference and simulation evaluation.
+huggingface/model/README.md	87541393c4fb	Model card declaring CC BY 4.0 with inference and simulation evaluation.
 huggingface/model/inference.py	d682c83c6cc1	Standalone CLI for running the portable ETA model
+huggingface/notebook.ipynb	8e3e782d631d	Runnable Hub and Colab benchmark notebook, with saved outputs after the verified CI run.
+huggingface/prepare_hub.py	2ab5f2d8b75e	Stage original data/model, cards, thumbnail, executed notebook and measured reports for both Hub repositories.
+huggingface/publish_hub.py	219ba900932f	Exchange a repository-scoped OIDC credential and upload each changed Hub file in its own commit.
 kaggle/BoroughSignal-Kaggle.ipynb	00673c43fadd	Kaggle notebook for dataset verification and CPU/CUDA benchmarking
 kaggle/DATA-CARD.md	70b45c06ec92	Kaggle listing with sample sizes, license selection and creator credit.
 kaggle/DIR.md	280911ca9d8c	Reproducible notebook, notebook generator, and copy for the dataset listing.
 kaggle/build_notebook.py	ec38c3fb91bb	Readable source for regenerating the Kaggle notebook
+media/BoroughDrive-Thumbnail.png	8c327ef49626	User-supplied promotional thumbnail, preserved unchanged from tesla-thumbnail.png.
 media/BoroughSignal-Cover.png	85d2c45d9584	Cover extracted from the updated Traffic view product film
 media/BoroughSignal-Explainer.mp4	3a6d722ab66c	Silent 25-second 1080p walkthrough of the Traffic, City and Route views
 media/BoroughSignal-Explainer.srt	72d6eb0e1c68	Timed English descriptions for the silent product film

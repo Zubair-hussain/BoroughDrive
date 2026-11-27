@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.tmp
+.ipynb_checkpoints/
+node_modules/
+tracker/target/
+work/

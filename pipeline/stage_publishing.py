@@ -22,6 +22,13 @@ def stage(root, archive, output):
         raise FileExistsError(f"Choose an unused output directory: {output}")
     required = {
         "LICENSE", "LICENSE-DATA.md", "LICENSE-CC-BY-4.0.txt",
+        "media/BoroughDrive-Thumbnail.png",
+        "huggingface/notebook.ipynb",
+        "huggingface/benchmarks.json",
+        "huggingface/benchmark-table.csv",
+        "huggingface/benchmark-results.png",
+        "huggingface/benchmark-requirements.txt",
+        "docs/HUGGINGFACE.md",
         "kaggle/BoroughSignal-Kaggle.ipynb",
         "kaggle/DATA-CARD.md",
         "huggingface/dataset/README.md",
@@ -87,6 +94,13 @@ def stage(root, archive, output):
             "LICENSE", "LICENSE-DATA.md", "LICENSE-CC-BY-4.0.txt",
         )})
         folders[folder]["web/vendor/LICENSE"] = root / "web/vendor/LICENSE"
+    for folder in ("HuggingFace/Dataset", "HuggingFace/Model"):
+        folders[folder].update({name: root / "huggingface" / name for name in (
+            "notebook.ipynb", "benchmarks.json", "benchmark-table.csv",
+            "benchmark-results.png", "benchmark-requirements.txt",
+        )})
+        folders[folder]["assets/tesla-thumbnail.png"] = root / "media/BoroughDrive-Thumbnail.png"
+        folders[folder]["PUBLISHING.md"] = root / "docs/HUGGINGFACE.md"
     for folder, files in folders.items():
         for destination, source in files.items():
             copy(source, output / folder / destination)

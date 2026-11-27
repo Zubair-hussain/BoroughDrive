@@ -19,6 +19,8 @@ Tesla is a visual reference; there is no Tesla affiliation or integration.
 This repository continues the **BoroughSignal** release. Existing filenames,
 Python commands and notebook paths retain that name for compatibility.
 
+**Hugging Face:** [Dataset](https://huggingface.co/datasets/zubairH123/boroughdrive-nyc-fleet-gps-eta) | [ETA model](https://huggingface.co/zubairH123/boroughdrive-nyc-eta)
+
 ## Table of contents
 
 - [Demo video](#demo-video)

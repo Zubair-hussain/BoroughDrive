@@ -113,6 +113,8 @@ function vehicle(THREE, color, van = false) {
       group.add(wheel);
     }
   }
+  group.userData.paint = paint;
+  group.userData.color = color;
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(.04, 16),
     new THREE.MeshBasicMaterial({color:0x151d27, transparent:true, opacity:.41, depthWrite:false}));
   shadow.rotation.x = -Math.PI / 2;
@@ -142,8 +144,12 @@ export function createThree(host, THREE) {
   const camera = new THREE.PerspectiveCamera(53, 1, .007, 150);
   const city = new THREE.Group();
   const streetscape = new THREE.Group();
+  const roadside = new THREE.Group();
+  streetscape.add(roadside);
   city.add(streetscape);
-  scene.add(city, new THREE.HemisphereLight(0xdce7ff, 0x393e57, 2.15));
+  const daylight = new THREE.Color(0xe6ebf0);
+  const ambient = new THREE.HemisphereLight(0xdce7ff, 0x393e57, 2.15);
+  scene.add(city, ambient);
   const sun = new THREE.DirectionalLight(0xffe5d5, 1.65);
   sun.position.set(-7, 12, 9);
   scene.add(sun);
@@ -201,14 +207,39 @@ export function createThree(host, THREE) {
   }
 
   let line, steps, total, center, extent, ego, fleet, painted, routeMap, targetPin;
-  let follow = true, lastPoint, lastProgress;
+  let mode = "traffic", lastPoint, lastProgress;
+  const roadMaterials = [];
   const colors = [0x94b3cc,0xa194c0,0xc5b8a0,0x7c9aab,0x8f9eb5];
+
+  function roadSurface(vertices, night, day, group = streetscape, opacity = 1) {
+    const mesh = surface(vertices, night, group, opacity);
+    roadMaterials.push({material:mesh.material, night, day});
+    return mesh;
+  }
+
+  function applyTheme() {
+    const light = mode === "traffic";
+    scene.background = light ? daylight : sky;
+    scene.fog.color.set(light ? 0xe6ebf0 : 0x8192ac);
+    ground.material.color.set(light ? 0xe0e6ec : 0x303548);
+    ambient.color.set(light ? 0xffffff : 0xdce7ff);
+    ambient.groundColor.set(light ? 0xa7b0bb : 0x393e57);
+    sun.color.set(light ? 0xf5f9ff : 0xffe5d5);
+    sun.intensity = light ? 1.15 : 1.65;
+    for (const item of roadMaterials) item.material.color.set(light ? item.day : item.night);
+    if (!ego) return;
+    ego.userData.paint.color.set(light ? 0x304883 : ego.userData.color);
+    fleet.forEach((entry,index) => {
+      const color = light ? [0x7b8a9d,0xabb6c2,0x909fae][index%3] : entry.car.userData.color;
+      entry.car.userData.paint.color.set(color);
+    });
+  }
 
   function streetScene(network, route) {
     const small = [], large = [];
     for (const road of network) ribbon(road.line, road.arterial ? .052 : .026, .0005, road.arterial ? large : small);
-    surface(small, 0x41495b);
-    surface(large, 0x596579);
+    roadSurface(small, 0x41495b, 0xc6cfd8, city);
+    roadSurface(large, 0x596579, 0xb7c2d0, city);
 
     const lay = offset => line.map((p,i) => pointAlong(line, steps, steps[i], offset));
     const shoulders = [], asphalt = [], edges = [], lanes = [], crosswalks = [], paint = [], shouldersHighlight = [];
@@ -239,13 +270,13 @@ export function createThree(host, THREE) {
     laneCenter.push(pointAlong(line,steps,total,DRIVE_LANE));
     ribbon(laneCenter, .0169, .0047, paint);
 
-    surface(shoulders, 0x5b6372, streetscape);
-    surface(asphalt, 0x384555, streetscape);
-    surface(edges, 0x939ba9, streetscape);
-    surface(shouldersHighlight, 0xcbb4a0, streetscape);
-    surface(lanes, 0xb3c5d5, streetscape);
-    surface(crosswalks, 0xb7c6d4, streetscape);
-    painted = surface(paint, 0x73fac1, streetscape, .72);
+    roadSurface(shoulders, 0x5b6372, 0xc7d0d9);
+    roadSurface(asphalt, 0x384555, 0xd4dce5);
+    roadSurface(edges, 0x939ba9, 0x9eacbb);
+    roadSurface(shouldersHighlight, 0xcbb4a0, 0xa99569);
+    roadSurface(lanes, 0xb3c5d5, 0x899aaf);
+    roadSurface(crosswalks, 0xb7c6d4, 0xffffff);
+    painted = roadSurface(paint, 0x73fac1, 0x5966ed, streetscape, .74);
     painted.renderOrder = 1;
 
     const outline = [];
@@ -257,7 +288,7 @@ export function createThree(host, THREE) {
     const regional = buildings(network).map(([x,z,w,d,h]) => [x,h/2,z,w*1.3,h,d*1.18,0])
       .filter(([x,,z]) => line.every((p,i) => !i || distanceToEdge([x,z],line[i-1],p) > .46));
     if (regional.length) boxes(new THREE.BoxGeometry(1,1,1),
-      new THREE.MeshBasicMaterial({map:facade}),regional,streetscape,colors);
+      new THREE.MeshBasicMaterial({map:facade}),regional,roadside,colors);
 
     const frontage = [], poles = [], lampArms = [], lights = [], trees = [];
     for (let at = .12, index = 0; at < total; at += .255, index++) {
@@ -282,11 +313,11 @@ export function createThree(host, THREE) {
         }
       }
     }
-    if (frontage.length) boxes(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({map:facade}),frontage,streetscape,colors);
-    if (poles.length) boxes(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0x717d8c}),poles,streetscape);
-    if (lampArms.length) boxes(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0x9ea4ab}),lampArms,streetscape);
-    if (lights.length) boxes(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0xffecc5}),lights,streetscape);
-    if (trees.length) boxes(new THREE.IcosahedronGeometry(.7,1),new THREE.MeshStandardMaterial({color:0x516d75}),trees,streetscape);
+    if (frontage.length) boxes(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({map:facade}),frontage,roadside,colors);
+    if (poles.length) boxes(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0x717d8c}),poles,roadside);
+    if (lampArms.length) boxes(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0x9ea4ab}),lampArms,roadside);
+    if (lights.length) boxes(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0xffecc5}),lights,roadside);
+    if (trees.length) boxes(new THREE.IcosahedronGeometry(.7,1),new THREE.MeshStandardMaterial({color:0x516d75}),trees,roadside);
   }
 
   function placeCar(car, at, lane, backwards = false, anchor = null) {
@@ -301,24 +332,36 @@ export function createThree(host, THREE) {
     lastPoint = point;
     lastProgress = progress;
     const along = total * progress;
+    const follow = mode !== "route";
+    const light = mode === "traffic";
+    const [dx,dz] = headingAt(line, steps, progress, .115);
+    let nearby = 0;
     placeCar(ego, along, follow ? DRIVE_LANE : 0, false, point);
     for (const item of fleet) {
       const at = along * item.pace + item.lead;
-      item.car.visible = follow && at >= 0 && at <= total && Math.abs(at-along) < 3;
-      if (item.car.visible) placeCar(item.car, at, item.lane, item.pace < 0);
+      const gap = at - along;
+      item.car.visible = follow && at >= 0 && at <= total && gap > (light ? -.13 : -.25) && gap < (light ? 1.25 : 3);
+      if (item.car.visible) {
+        placeCar(item.car, at, item.lane, item.pace < 0);
+        nearby++;
+      }
     }
     const first = Math.floor(along/STREET_STEP) * 6;
-    painted.geometry.setDrawRange(first, Math.max(0,painted.geometry.attributes.position.count-first));
+    const windowSize = light ? Math.ceil(1.38/STREET_STEP)*6 : Infinity;
+    painted.geometry.setDrawRange(first, Math.min(windowSize, Math.max(0,painted.geometry.attributes.position.count-first)));
     streetscape.visible = follow;
+    roadside.visible = mode === "city";
     routeMap.visible = !follow;
     targetPin.visible = !follow;
     if (follow) {
-      const [dx,dz] = headingAt(line, steps, progress, .115);
       const [x,,z] = ego.position.toArray();
-      camera.position.set(x-dx*.242+dz*.039,.157,z-dz*.242-dx*.039);
-      camera.lookAt(x+dx*.39,.028,z+dz*.39);
-      scene.fog.near = .48;
-      scene.fog.far = 5.9;
+      const back = light ? .34 : .242;
+      const side = light ? 0 : .039;
+      camera.position.set(x-dx*back+dz*side,light ? .263 : .157,z-dz*back-dx*side);
+      const ahead = light ? .27 : .39;
+      camera.lookAt(x+dx*ahead,light ? .017 : .028,z+dz*ahead);
+      scene.fog.near = light ? .63 : .48;
+      scene.fog.far = light ? 1.92 : 5.9;
       ego.scale.setScalar(1);
     } else {
       const h = Math.max(2.9, extent * Math.max(1.22,1.22/camera.aspect));
@@ -329,6 +372,7 @@ export function createThree(host, THREE) {
       ego.scale.setScalar(Math.max(2.5, h*2));
     }
     render();
+    return nearby;
   }
 
   return {
@@ -336,7 +380,10 @@ export function createThree(host, THREE) {
       release(city);
       city.clear();
       streetscape.clear();
+      roadside.clear();
+      streetscape.add(roadside);
       city.add(streetscape);
+      roadMaterials.length = 0;
       line = route.line;
       steps = cumulative(line);
       total = steps.at(-1);
@@ -361,11 +408,15 @@ export function createThree(host, THREE) {
         city.add(car);
         return {car,lead,pace,lane};
       });
+      applyTheme();
       update(line[0]);
       host.replaceChildren(renderer.domElement);
     },
     update,
-    setFollow(value) { follow = value; },
+    setView(next) {
+      mode = next;
+      applyTheme();
+    },
     dispose() {
       observer.disconnect();
       release(scene);

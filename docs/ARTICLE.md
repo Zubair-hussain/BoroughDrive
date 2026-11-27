@@ -8,7 +8,7 @@ I built **BoroughSignal**, a delivery-tracking prototype using New York City str
 
 ## Try the tracker
 
-Open `BoroughSignal-Demo.html` in a WebGL-capable browser. Pick a borough and route, check the predicted trip time, then hit **Start replay**. Use **Drive view** to follow the vehicle at street level and watch the turn card count down to the next named street. Switch to **Route view** to see the same trip from above. You can speed up replay independently from the ETA.
+Open `BoroughSignal-Demo.html` in a WebGL-capable browser. Pick a borough and route, check the predicted trip time, then hit **Start replay**. Start in **Traffic** to see nearby simulated vehicles and the highlighted path. Switch to **City** for a street-level view or **Route** to see the whole trip from above. The same turn card and ETA stay in sync as you change views. You can speed up replay independently from the ETA.
 
 Then switch to Brooklyn, pick **Route 03**, and replay at **2×**. This is the kind of flow I’d put in front of a dispatch team: select a vehicle, understand its route and check what the customer sees.
 

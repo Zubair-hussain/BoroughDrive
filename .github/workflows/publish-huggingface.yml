@@ -1,0 +1,65 @@
+name: Run benchmarks and publish to Hugging Face
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/publish-huggingface.yml
+      - huggingface/build_benchmark.py
+      - huggingface/benchmark-requirements.txt
+      - huggingface/prepare_hub.py
+      - huggingface/publish_hub.py
+      - huggingface/dataset/README.md
+      - huggingface/model/README.md
+      - media/BoroughDrive-Thumbnail.png
+      - data/sample/**
+      - model/**
+      - docs/HUGGINGFACE.md
+      - LICENSE*
+
+permissions:
+  contents: read
+
+concurrency:
+  group: huggingface-benchmarks
+  cancel-in-progress: false
+
+jobs:
+  benchmark-and-publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      HF_HUB_DISABLE_PROGRESS_BARS: '1'
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install benchmark and notebook dependencies
+        run: python -m pip install -r huggingface/benchmark-requirements.txt
+      - name: Generate the reproducible notebook
+        run: python huggingface/build_benchmark.py --out work/benchmark/notebook.ipynb
+      - name: Execute every notebook cell
+        run: jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=600 work/benchmark/notebook.ipynb
+      - name: Keep executed notebook and measured results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boroughdrive-executed-benchmarks
+          path: work/benchmark/
+      - name: Stage Hub publications
+        run: python huggingface/prepare_hub.py --notebook work/benchmark/notebook.ipynb --report-dir work/benchmark/benchmark-output --out work/huggingface-ci
+      - name: Publish dataset through its Trusted Publisher
+        env:
+          HF_OIDC_RESOURCE: datasets/zubairH123/boroughdrive-nyc-fleet-gps-eta
+        run: python huggingface/publish_hub.py --folder work/huggingface-ci/Dataset --repo zubairH123/boroughdrive-nyc-fleet-gps-eta --repo-type dataset
+      - name: Publish model through its Trusted Publisher
+        env:
+          HF_OIDC_RESOURCE: zubairH123/boroughdrive-nyc-eta
+        run: python huggingface/publish_hub.py --folder work/huggingface-ci/Model --repo zubairH123/boroughdrive-nyc-eta --repo-type model

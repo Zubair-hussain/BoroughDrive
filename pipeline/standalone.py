@@ -10,15 +10,15 @@ def literal(value):
 
 def build(web, output):
     web = Path(web)
-    html = (web / "index.html").read_text()
-    css = (web / "style.css").read_text()
-    data = (web / "demo-data.json").read_text().replace("<", "\\u003c")
-    core = (web / "vendor/three.core.min.js").read_text()
-    three = (web / "vendor/three.module.min.js").read_text()
-    scene = (web / "scene.js").read_text()
-    renderer = (web / "three-view.js").read_text()
-    app = (web / "app.js").read_text()
-    license_content = (web / "vendor/LICENSE").read_text()
+    html = (web / "index.html").read_text(encoding="utf-8")
+    css = (web / "style.css").read_text(encoding="utf-8")
+    data = (web / "demo-data.json").read_text(encoding="utf-8").replace("<", "\\u003c")
+    core = (web / "vendor/three.core.min.js").read_text(encoding="utf-8")
+    three = (web / "vendor/three.module.min.js").read_text(encoding="utf-8")
+    scene = (web / "scene.js").read_text(encoding="utf-8")
+    renderer = (web / "three-view.js").read_text(encoding="utf-8")
+    app = (web / "app.js").read_text(encoding="utf-8")
+    license_content = (web / "vendor/LICENSE").read_text(encoding="utf-8")
     script = f"""
 const moduleURL = value => URL.createObjectURL(new Blob([value], {{type:"text/javascript"}}));
 const core = moduleURL({literal(core)});
@@ -33,7 +33,7 @@ import(app);
                         f'<!--\n{license_content}\n-->\n<script id="inline-demo-data" type="application/json">{data}</script>'
                         f'\n<script type="module">{script}</script>')
     html = html.replace('href="./"', 'href="#"')
-    Path(output).write_text(html)
+    Path(output).write_text(html, encoding="utf-8")
 
 
 if __name__ == "__main__":

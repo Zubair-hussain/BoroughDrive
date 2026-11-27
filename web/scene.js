@@ -18,6 +18,120 @@ export function positionAt(line, lengths, progress) {
   return line[end - 1].map((value, axis) => value + (line[end][axis] - value) * t);
 }
 
+export function headingAt(line, lengths, progress, spread = .07) {
+  const offset = spread / lengths.at(-1);
+  const a = positionAt(line, lengths, progress - offset);
+  const b = positionAt(line, lengths, progress + offset);
+  const span = distance(a, b) || 1;
+  return [(b[0] - a[0]) / span, (b[1] - a[1]) / span];
+}
+
+export function routeTurns(route, lengths) {
+  const total = lengths.at(-1);
+  const turns = [];
+  for (let i = 1; i < route.line.length - 1; i++) {
+    const at = lengths[i];
+    if (at < .04 || total - at < .04 || lengths[i] === lengths[i - 1]) continue;
+    const before = positionAt(route.line, lengths, (at - .068) / total);
+    const next = positionAt(route.line, lengths, (at + .068) / total);
+    const [x, z] = route.line[i];
+    const [ax, az, bx, bz] = [x - before[0], z - before[1], next[0] - x, next[1] - z];
+    if (Math.min(Math.hypot(ax, az), Math.hypot(bx, bz)) < .018) continue;
+    const angle = Math.atan2(ax * bz - az * bx, ax * bx + az * bz);
+    if (Math.abs(angle) < .67) continue;
+    const previous = turns.at(-1);
+    const instruction = {
+      at, point: route.line[i], street: route.streets?.slice(i).find(Boolean),
+      type: angle > 0 ? "right" : "left", magnitude: Math.abs(angle),
+    };
+    if (previous && at - previous.at < .1) {
+      if (instruction.magnitude > previous.magnitude) turns[turns.length - 1] = instruction;
+    } else {
+      turns.push(instruction);
+    }
+  }
+  return turns;
+}
+
+export function createRouteMap(canvas) {
+  const context = canvas.getContext("2d");
+  const layer = document.createElement("canvas");
+  let roads, route, marker, project, width, height;
+
+  function stroke(ctx, line, width, color) {
+    ctx.beginPath();
+    line.forEach((point, i) => {
+      if (i) ctx.lineTo(...project(point));
+      else ctx.moveTo(...project(point));
+    });
+    ctx.lineWidth = width;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  }
+
+  function pin(ctx, point, radius, fill, outline) {
+    ctx.beginPath();
+    ctx.arc(...project(point), radius, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function render() {
+    if (!route || !project) return;
+    context.clearRect(0, 0, width, height);
+    context.drawImage(layer, 0, 0, width, height);
+    if (marker) pin(context, marker, 4.7, "#a7f7cb", "#143728");
+  }
+
+  function resize() {
+    if (!route) return;
+    ({width, height} = canvas.getBoundingClientRect());
+    if (!width || !height) return;
+    const density = Math.min(devicePixelRatio, 2);
+    canvas.width = layer.width = Math.round(width * density);
+    canvas.height = layer.height = Math.round(height * density);
+    const base = layer.getContext("2d");
+    base.setTransform(density, 0, 0, density, 0, 0);
+    context.setTransform(density, 0, 0, density, 0, 0);
+    const xs = route.line.map(point => point[0]), zs = route.line.map(point => point[1]);
+    const west = Math.min(...xs), east = Math.max(...xs);
+    const north = Math.min(...zs), south = Math.max(...zs);
+    const zoom = Math.min((width - 42) / Math.max(east-west, 1), (height - 42) / Math.max(south-north, 1));
+    project = ([x,z]) => [width / 2 + (x - (east + west) / 2) * zoom,
+                           height / 2 + (z - (north + south) / 2) * zoom];
+    base.fillStyle = "#111725";
+    base.fillRect(0, 0, width, height);
+    for (const road of roads) stroke(base, road.line, road.arterial ? 1.5 : .85, road.arterial ? "#475370" : "#333e56");
+    base.lineCap = "round";
+    base.lineJoin = "round";
+    stroke(base, route.line, 7, "#386c68");
+    stroke(base, route.line, 2.7, "#b0f4d3");
+    pin(base, route.line.at(-1), 4, "#d9d0ff", "#3d325c");
+    base.font = "10px system-ui";
+    base.fillStyle = "#b0bad4";
+    base.fillText("↑ N", 10, 17);
+    render();
+  }
+
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  return {
+    load(scene, next) {
+      roads = scene.roads;
+      route = next;
+      marker = route.line[0];
+      resize();
+    },
+    update(point) {
+      marker = point;
+      render();
+    },
+  };
+}
+
 export function buildings(roads) {
   const placed = new Map();
   for (let i = 0; i < roads.length; i++) {

@@ -36,45 +36,62 @@ def run(capture=None, standalone=None):
     with web_server() as url, sync_playwright() as using:
         browser = using.chromium.launch(executable_path=os.environ.get("BOROUGHSIGNAL_CHROMIUM") or shutil.which("chromium"),
                                         args=["--no-sandbox", "--disable-dev-shm-usage", "--enable-unsafe-swiftshader", "--use-angle=swiftshader"])
-        page = browser.new_page(viewport={"width": 1280, "height": 800})
+        page = browser.new_page(viewport={"width": 1440, "height": 810})
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(url)
-        page.locator("#start").wait_for()
-        page.wait_for_function("!document.querySelector('#start').disabled")
+        page.wait_for_function("document.querySelector('#renderer').textContent === 'Three.js'")
         assert page.locator("#borough option").count() == 5
         assert page.locator("#route option").count() == 5
+        assert page.locator("#drive").get_attribute("aria-pressed") == "true"
         assert page.locator("#eta").inner_text() != "—"
-        page.wait_for_function("document.querySelector('#renderer').textContent === 'Three.js'")
+        assert page.locator("#maneuver").inner_text() == "Turn right"
+        assert page.locator("#street").inner_text() == "E 30 St"
+
         if capture:
+            page.clock.install()
+            page.clock.pause_at(page.evaluate("Date.now()") + 300)
             page.screenshot(path=capture / "manhattan.png")
+            page.locator("#start").click()
+            for index in range(96):
+                page.clock.run_for(103)
+                page.screenshot(path=capture / f"replay-{index:03}.jpg", quality=91)
+            page.locator("#view").click()
+            page.screenshot(path=capture / "route-view.png")
+            page.locator("#drive").click()
+            page.clock.run_for(9000)
+        else:
+            page.select_option("#speed", "4")
+            page.locator("#start").click()
+
+        page.wait_for_function("document.querySelector('#status').textContent === 'Delivered'")
+        assert page.locator("#percent").inner_text() == "100%"
+        assert page.locator("#maneuver").inner_text() == "Destination reached"
+        assert page.locator("#remaining").inner_text() == "0 m"
+        assert page.locator("#vehicle-speed").inner_text() == "0"
         page.select_option("#borough", label="Brooklyn")
         page.select_option("#route", label="Route 03")
         assert page.locator("#map-borough").inner_text() == "Brooklyn"
-        if capture:
-            page.screenshot(path=capture / "brooklyn.png")
-        page.click("#view")
-        assert page.locator("#view").get_attribute("aria-pressed") == "true"
-        page.select_option("#speed", "2")
-        page.click("#start")
-        if capture:
-            panel = page.locator(".workspace")
-            for index in range(42):
-                panel.screenshot(path=capture / f"replay-{index:03}.png", scale="css")
-                page.wait_for_timeout(48)
-        page.wait_for_function("document.querySelector('#percent').textContent === '100%'")
-        page.wait_for_function("document.querySelector('#status').textContent === 'Delivered'")
-        page.select_option("#borough", label="Queens")
         assert page.locator("#percent").inner_text() == "0%"
         assert page.locator("#status").inner_text() == "Ready to replay"
-        page.emulate_media(reduced_motion="reduce")
+        page.locator("#view").click()
+        assert page.locator("#view").get_attribute("aria-pressed") == "true"
+        if capture:
+            page.screenshot(path=capture / "brooklyn.png")
+        page.locator("#drive").click()
+        assert page.locator("#view").get_attribute("aria-pressed") == "false"
+
         mobile = browser.new_page(viewport={"width":390,"height":844}, reduced_motion="reduce", is_mobile=True,
                                   device_scale_factor=1, has_touch=True)
+        mobile.on("pageerror", lambda error: errors.append(str(error)))
         mobile.goto(url)
-        mobile.wait_for_function("!document.querySelector('#start').disabled")
+        mobile.wait_for_function("document.querySelector('#renderer').textContent === 'Three.js'")
         assert mobile.evaluate("document.documentElement.scrollWidth === innerWidth")
-        mobile.click("#start")
+        assert mobile.get_by_role("group", name="Map camera").is_visible()
+        mobile.locator("#start").click()
         mobile.wait_for_function("document.querySelector('#percent').textContent === '100%'")
+        if capture:
+            mobile.screenshot(path=capture / "mobile.png")
         if standalone:
             offline = browser.new_page(viewport={"width":1100,"height":760}, reduced_motion="reduce")
             offline.on("pageerror", lambda error: errors.append(str(error)))
@@ -83,9 +100,16 @@ def run(capture=None, standalone=None):
             offline.wait_for_function("document.querySelector('#renderer').textContent === 'Three.js'")
             offline.click("#start")
             offline.wait_for_function("document.querySelector('#percent').textContent === '100%'")
+        fallback = browser.new_page(reduced_motion="reduce")
+        fallback.on("pageerror", lambda error: errors.append(str(error)))
+        fallback.goto(url + "?renderer=canvas")
+        fallback.wait_for_function("document.querySelector('#renderer').textContent === 'Canvas preview'")
+        fallback.locator("#view").click()
+        fallback.locator("#start").click()
+        fallback.wait_for_function("document.querySelector('#percent').textContent === '100%'")
         assert not errors, errors
         browser.close()
-    print("Desktop and mobile Chromium controls, route switching, ETA, camera, replay and reduced motion passed.")
+    print("Chromium passed drive and route cameras, named turn guidance, ETA countdown, replay, mobile layout and Canvas fallback.")
 
 
 if __name__ == "__main__":

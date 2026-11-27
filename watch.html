@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BoroughDrive | Demo video</title>
+  <meta name="description" content="Watch the 25-second BoroughDrive NYC fleet simulation walkthrough.">
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #10131d; color: #f5f7fb; }
+    body { max-width: 1100px; margin: auto; padding: 32px 20px; }
+    a { color: #90c8ff; } nav { display: flex; flex-wrap: wrap; gap: 24px; }
+    h1 { font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 12px; }
+    p { line-height: 1.65; color: #c6cede; } video { width: 100%; border-radius: 16px; background: #000; }
+    footer { margin-top: 24px; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Project links">
+    <a href="./">Open interactive demo</a>
+    <a href="https://github.com/Zubair-hussain/BoroughDrive">Source and documentation</a>
+  </nav>
+  <h1>BoroughDrive in motion</h1>
+  <p>A 25-second silent walkthrough of the Traffic, City and Route views.
+     The vehicle positions, trip times and traffic are simulated.</p>
+  <video controls playsinline preload="metadata" poster="media/BoroughSignal-Cover.png" aria-label="BoroughDrive demo walkthrough">
+    <source src="media/BoroughSignal-Explainer.mp4" type="video/mp4">
+    <track kind="captions" src="media/BoroughSignal-Explainer.vtt" srclang="en" label="English descriptions" default>
+    Your browser does not support this video. <a href="media/BoroughSignal-Explainer.mp4">Open the MP4</a>.
+  </video>
+  <p><a href="media/BoroughSignal-Explainer.mp4">Open or download the video</a></p>
+  <footer>
+    <p>Copyright &copy; 2026 Syed Zubair Hussain Shah. Original media:
+    <a href="LICENSE-DATA.md">CC BY 4.0 and source notices</a>.
+    Street geometry: <a href="https://data.cityofnewyork.us/d/inkn-q76z">NYC Open Data Centerline</a>.
+    Independent project; not affiliated with Tesla.</p>
+  </footer>
+</body>
+</html>

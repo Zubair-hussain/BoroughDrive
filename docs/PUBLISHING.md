@@ -1,4 +1,4 @@
-# Publishing BoroughSignal
+# Publishing BoroughDrive
 
 ## Prepare the upload folders
 
@@ -13,7 +13,7 @@ The command creates a fresh staging folder. It copies local assets and preserves
 ## Kaggle dataset and notebook
 
 1. Create a dataset from the files in `work/publish/Kaggle/Dataset/`. Keep the exact name `BoroughSignal-Project.zip` for the notebook and upload the four directly discoverable Parquet shards. The direct shards contain the same sample rows as the archive. Use either set for analysis to avoid double counting.
-2. Use the title **NYC Synthetic Fleet GPS and ETA Dataset** and paste `Kaggle/Listing/DATA-CARD.md` into the listing. Use its subtitle, source attribution and relevant tags available in the picker. Select reuse terms for the original material. Preserve NYC Open Data attribution and the upstream Three.js MIT notice in the archive.
+2. Use the title **NYC Synthetic Fleet GPS and ETA Dataset** and paste `Kaggle/Listing/DATA-CARD.md` into the listing. Use its subtitle, source attribution and relevant tags available in the picker. Select **CC BY 4.0** for the original synthetic records. Include `LICENSE-DATA.md` and `LICENSE-CC-BY-4.0.txt` with the upload. Preserve NYC Open Data attribution and the upstream Three.js MIT notice in the archive.
 3. Import `Kaggle/Notebook/BoroughSignal-Kaggle.ipynb` and attach the dataset as input. Run the CPU cells. Read `verification.json` before quoting results. For an optional GPU comparison, choose a compatible NVIDIA accelerator and XGBoost runtime. Set `BOROUGHSIGNAL_REQUIRE_CUDA=1` when you want a missing CUDA run to fail verification. Rust checks require a Cargo toolchain and the project dependencies.
 4. Link the published notebook from the dataset description. In the notebook intro, link back to the dataset, model card and portfolio case study after their URLs are live.
 
@@ -30,7 +30,7 @@ Create a dataset with the slug `boroughsignal-nyc-fleet-gps-eta` and a model rep
 
 The dataset card configures separate `trips` and `telemetry` views, each with a physical `sample` split. The trip table's `split` column identifies chronological train, validation and test membership. Confirm both configs load in the dataset viewer after upload. Replace `YOUR_NAMESPACE` in the examples and link the two cards to one another. On the model page, run the provided Python inference command from the staged folder and keep the simulation evaluation context next to its results.
 
-Choose reuse terms for the new synthetic records and model before making the release public. The cards flag that choice as publisher-specified and retain the street data attribution. [Hugging Face dataset cards](https://huggingface.co/docs/hub/datasets-cards) · [Hugging Face manual dataset configuration](https://huggingface.co/docs/hub/datasets-manual-configuration) · [Hugging Face model cards](https://huggingface.co/docs/hub/model-cards)
+The original synthetic records and model use **CC BY 4.0**, credited to Syed Zubair Hussain Shah. The cards declare `cc-by-4.0` and retain the street data attribution. Staged uploads include the software license, dataset scope and full Creative Commons license. [Hugging Face dataset cards](https://huggingface.co/docs/hub/datasets-cards) · [Hugging Face manual dataset configuration](https://huggingface.co/docs/hub/datasets-manual-configuration) · [Hugging Face model cards](https://huggingface.co/docs/hub/model-cards)
 
 ## Portfolio
 
@@ -39,3 +39,7 @@ Use `docs/PORTFOLIO.md` for the project copy, title, search description, image a
 ## Full-size edition
 
 Run the byte-target build from the project README on a host with sufficient disk capacity. Report the actual bytes and rows from the resulting manifest. Attach the verified full build as a separate Kaggle input and point `BOROUGHSIGNAL_DATA` at it. Keep the preview and its metrics separately accessible on both platforms.
+
+## GitHub and GitLab website
+
+The [GitHub Pages guide](GITHUB-PAGES.md) and [GitLab guide](GITLAB.md) explain deployment of the standalone HTML and video. See the [complete documentation and file guide](README.md).

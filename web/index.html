@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#09121b">
+  <title>BoroughSignal — NYC 3D Fleet Tracker and AI ETA Demo</title>
+  <meta name="description" content="Replay a simulated delivery across New York City's five boroughs with BoroughSignal, an open dataset and Rust fleet tracker with a 3D city view and AI ETA.">
+  <meta property="og:title" content="BoroughSignal — NYC 3D Fleet Tracker">
+  <meta property="og:description" content="Explore five boroughs, test a simulated route, and see how an ETA model and Rust tracker work together.">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><span class="monogram" aria-hidden="true">B<span></span></span>Borough<span class="signal">Signal</span></a>
+    <span class="environment"><i></i><span id="mode">Browser replay</span></span>
+    <a class="contact" href="https://zubairhussain.xyz/">Work with Zubair ↗︎</a>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">NYC FLEET SIMULATOR</p>
+      <h1>See the route.<br><span>Know the ETA.</span></h1>
+      <p class="subhead">Replay a delivery through New York City and see the AI estimate before it starts.</p>
+    </section>
+    <div class="workspace">
+      <section class="map-panel" aria-label="3D delivery map">
+        <div id="viewport" role="img" aria-label="Stylized 3D map with a simulated delivery route"></div>
+        <div class="map-top"><div><p>FLEET MAP</p><strong id="map-borough">Manhattan</strong></div><div class="map-tools"><span id="renderer">Loading</span><button id="view" type="button" aria-pressed="false" disabled>Follow vehicle</button></div></div>
+        <div class="map-bottom"><span class="map-key"><i></i> Planned route</span><span id="geometry">Schematic streets</span></div>
+      </section>
+      <aside class="sidebar">
+        <section class="panel">
+          <h2>Replay controls</h2>
+          <label for="borough">Borough</label><select id="borough" disabled></select>
+          <label for="route">Route</label><select id="route" disabled></select>
+          <label for="speed">Replay speed</label><select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+          <button id="start" disabled>▶︎ Start replay</button>
+        </section>
+        <section class="panel stats">
+          <h2>Trip estimate</h2>
+          <div id="eta" class="eta">—</div>
+          <p id="conditions">Loading route details</p>
+          <progress id="progress" aria-label="Replay progress" max="100" value="0"></progress>
+          <div class="progress-text"><span id="status" role="status">Preparing map</span><span id="percent">0%</span></div>
+        </section>
+      </aside>
+    </div>
+    <footer>Simulated vehicle and ETA model <span>·</span> Original demo by Syed Zubair Hussain Shah</footer>
+  </main>
+</body>
+</html>

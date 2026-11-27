@@ -21,14 +21,14 @@ The release and CPU notebook were verified locally. A hosted Kaggle run and CUDA
 
 ## Hugging Face dataset and model
 
-Create a dataset with the slug `boroughsignal-nyc-fleet-gps-eta` and a model repository with the slug `boroughsignal-nyc-eta`. Upload the contents of the two staged folders to their corresponding repositories.
+BoroughDrive uses [zubairH123/boroughdrive-nyc-fleet-gps-eta](https://huggingface.co/datasets/zubairH123/boroughdrive-nyc-fleet-gps-eta) for the dataset and [zubairH123/boroughdrive-nyc-eta](https://huggingface.co/zubairH123/boroughdrive-nyc-eta) for the model. Upload the contents of the two staged folders to their corresponding repositories. The cards include these real repository IDs and links to the live demo.
 
 | Staged folder | Contents |
 |---|---|
 | `HuggingFace/Dataset/` | Dataset card at root `README.md`, data dictionary, original Parquet paths, manifest and NYC geometry |
 | `HuggingFace/Model/` | Model card at root `README.md`, portable model JSON, evaluation, parity fixtures and inference script |
 
-The dataset card configures separate `trips` and `telemetry` views, each with a physical `sample` split. The trip table's `split` column identifies chronological train, validation and test membership. Confirm both configs load in the dataset viewer after upload. Replace `YOUR_NAMESPACE` in the examples and link the two cards to one another. On the model page, run the provided Python inference command from the staged folder and keep the simulation evaluation context next to its results.
+The dataset card configures separate `trips` and `telemetry` views, each with a physical `sample` split. The trip table's `split` column identifies chronological train, validation and test membership. Confirm both configs load in the dataset viewer after upload. The published cards use the actual namespace and link to one another. On the model page, run the provided Python inference command from the staged folder and keep the simulation evaluation context next to its results.
 
 The original synthetic records and model use **CC BY 4.0**, credited to Syed Zubair Hussain Shah. The cards declare `cc-by-4.0` and retain the street data attribution. Staged uploads include the software license, dataset scope and full Creative Commons license. [Hugging Face dataset cards](https://huggingface.co/docs/hub/datasets-cards) · [Hugging Face manual dataset configuration](https://huggingface.co/docs/hub/datasets-manual-configuration) · [Hugging Face model cards](https://huggingface.co/docs/hub/model-cards)
 

@@ -1,5 +1,11 @@
 # NYC Synthetic Fleet GPS and ETA Dataset
 
+**Project:** [BoroughDrive](https://github.com/Zubair-hussain/BoroughDrive).
+**License selection:** CC BY 4.0 for the original synthetic dataset.
+Copyright (c) 2026 Syed Zubair Hussain Shah; ownership remains with the author.
+Include `LICENSE-DATA.md` and the full license text with your submission.
+NYC street geometry retains its source terms; the software uses MIT.
+
 BoroughSignal provides **6,000 simulated trips**, **240,000 timestamped GPS observations**, and **180 generated routes** across all five New York City boroughs. Trips and telemetry are available in Parquet. The included project archive contains the city street geometry, a reproducible simulator, a baseline and trained ETA model, and a 3D replay demo.
 
 **Subtitle:** NYC fleet simulation with GPS traces, chronological splits and ETA targets.

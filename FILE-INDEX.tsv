@@ -1,9 +1,16 @@
 File	Commit	Description
-.gitignore	6ee788c6d0b4	Ignore local caches, work directories and compiled dependencies
-BoroughSignal-Demo.html	ad510a14f234	Self-contained offline demo with Traffic, City and Route cameras
-DIRECTORY-INDEX.tsv	a75dadc9f877	Lists all directories, their guide files, single-file Git commits and subtree counts.
+.github/DIR.md	5fde5fdb9e47	Explain GitHub automation and point to the deployment guide.
+.github/workflows/DIR.md	7adbad227758	Describe the Pages workflow and shared website builder.
+.github/workflows/deploy-pages.yml	a4243a65a897	Deploy the standalone demo, video and license notices to GitHub Pages.
+.gitignore	dccefd202570	Ignore build folders, caches and generated release containers.
+.gitlab-ci.yml	434145a0de0d	Publish the same static website with GitLab Pages on the default branch.
+BoroughSignal-Demo.html	a9b8b3e18076	Self-contained BoroughDrive HTML demo with embedded data and Three.js.
+DIRECTORY-INDEX.tsv	0f456611e8fc	Lists all directories, their guide files, single-file Git commits and subtree counts.
 FILE-INDEX.tsv	SELF	Lists every tracked file and its individual Git commit. Resolve this row with git log for FILE-INDEX.tsv.
-README.md	c2702793c162	Project quickstart, dataset build recipe, release inventories and publishing entry points.
+LICENSE	f4bfecace182	MIT license for original software and documentation, credited to the author.
+LICENSE-CC-BY-4.0.txt	74eb1e7fe353	Complete official Creative Commons Attribution 4.0 legal text.
+LICENSE-DATA.md	371ea8622674	Define CC BY 4.0 dataset ownership, attribution, scope and source exclusions.
+README.md	44b54576ef53	Introduce BoroughDrive with demo, video, contents, documentation and license links.
 data/DIR.md	4afb936996fd	Release geometry and original synthetic fleet data.
 data/geometry/DIR.md	c36d36d19950	Normalized city centerlines, demo subsets, simulator routes and source checksums.
 data/geometry/geometry-manifest.json	af11b35f7f8a	Road counts, source provenance and geometry checksums
@@ -19,26 +26,30 @@ data/sample/trips/DIR.md	f5958e1c25b5	Two Parquet files of 3,000 trip summaries 
 data/sample/trips/part-00000.parquet	28e536a653f4	Original synthetic trips 0 through 2,999 with model features and duration
 data/sample/trips/part-00001.parquet	0237c2de0b4a	Original synthetic trips 3,000 through 5,999 with model features and duration
 docs/ARTICLE.md	3ad3e22f0207	BoroughSignal launch article with the updated three-view demo
-docs/DATA-DICTIONARY.md	ec54298a04e8	Field meanings, units, simulation limits, provenance and attribution
+docs/DATA-DICTIONARY.md	40ce0f8936d6	Define simulation fields, units, provenance, data splits and reuse terms.
 docs/DIR.md	f3ecfe9b1fd5	Field dictionary, article, verification, publishing instructions and copy for public listings.
+docs/GITHUB-PAGES.md	014ab000be1d	Explain GitHub Pages setup, video playback and deployment troubleshooting.
+docs/GITLAB.md	dd93f21cf4c8	Explain adding a GitLab remote and deploying the static site with GitLab Pages.
 docs/LOCAL-VERIFICATION.md	46e4706b1473	Local verification results for the dataset, models, demo and silent video
 docs/PORTFOLIO.md	c13bc5580bc4	Ready-to-paste portfolio case study, metadata, thumbnail alt text and call to action.
-docs/PUBLISHING.md	ee49e2dc5e27	Upload layout and release workflow for Kaggle, Hugging Face and the portfolio.
+docs/PUBLISHING.md	c2ea76660e41	Prepare licensed Kaggle, Hugging Face, portfolio and website publications.
+docs/README.md	0b4753abfa98	Explain the architecture, workflows, licenses and every tracked file.
 docs/RELEASE-GUIDE.md	a006e1bd62a2	First-read guide with package contents, verified sample metrics and Git history instructions.
 docs/SEO.md	41d5e8a0ccfd	Discoverability copy, page titles, slugs, descriptions and platform guidance.
 huggingface/DIR.md	384ed0aae8c0	Templates and helpers for separate dataset and model repositories.
 huggingface/dataset/DIR.md	5767aed31f59	Metadata, Parquet configurations, loading example and source notes.
-huggingface/dataset/README.md	8a84f87be244	Hugging Face dataset card with separately viewable trips and telemetry Parquet configs.
+huggingface/dataset/README.md	a7ca6d2ecd89	Dataset card declaring CC BY 4.0 with sample loading and attribution.
 huggingface/model/DIR.md	6b2edff238c0	Model card and standard-library inference script.
-huggingface/model/README.md	e629ed2d24db	Hugging Face model card with portable JSON inference, metrics and fit limitations.
+huggingface/model/README.md	6d56c6b87ab1	Model card declaring CC BY 4.0 with inference and simulation evaluation.
 huggingface/model/inference.py	d682c83c6cc1	Standalone CLI for running the portable ETA model
 kaggle/BoroughSignal-Kaggle.ipynb	00673c43fadd	Kaggle notebook for dataset verification and CPU/CUDA benchmarking
-kaggle/DATA-CARD.md	b133360e1a03	Ready-to-paste Kaggle listing with sample sizes, shard details, tags and attribution.
+kaggle/DATA-CARD.md	70b45c06ec92	Kaggle listing with sample sizes, license selection and creator credit.
 kaggle/DIR.md	280911ca9d8c	Reproducible notebook, notebook generator, and copy for the dataset listing.
 kaggle/build_notebook.py	ec38c3fb91bb	Readable source for regenerating the Kaggle notebook
 media/BoroughSignal-Cover.png	85d2c45d9584	Cover extracted from the updated Traffic view product film
 media/BoroughSignal-Explainer.mp4	3a6d722ab66c	Silent 25-second 1080p walkthrough of the Traffic, City and Route views
 media/BoroughSignal-Explainer.srt	72d6eb0e1c68	Timed English descriptions for the silent product film
+media/BoroughSignal-Explainer.vtt	d6c8efe4766e	English descriptive captions for the hosted walkthrough video.
 media/DIR.md	a36e38884649	The 25-second silent 1080p replay video, descriptive captions and cover.
 media/render.py	a794f841ae06	Generate the 1080p silent product film and captions from captured app footage
 model/DIR.md	0a06118e1bee	Portable decision trees, test metrics and an exported parity fixture.
@@ -46,12 +57,13 @@ model/eta-model.json	660977d6739f	Fitted portable gradient-boosted ETA model par
 model/metrics.json	7e19a03f324e	Reproducible baseline and held-out model evaluation
 model/parity-fixture.json	ec48ab0ca18f	32 test vectors and expected portable model predictions
 pipeline/DIR.md	1a1f9d60e675	Python tooling for geometry, simulation, training, validation, demo builds and publishing.
+pipeline/build_site.py	6324f41b7034	Stage only the demo, video, captions and notices for static hosting.
 pipeline/demo.py	dba7976a1756	Prepare routable geometry and outgoing street names for the browser
 pipeline/generate.py	98634cd086ca	Seeded fleet trip and telemetry generator with sharded byte-target mode
 pipeline/release.py	d1ffc6896604	Build the ZIP and verify individual Git commits, directory guides and SHA-256 contents.
 pipeline/roads.py	a134beb15a1c	Fetch or normalize NYC streets and sample connected route paths
-pipeline/stage_publishing.py	24accc1050c7	Stage distinct Kaggle, Hugging Face and portfolio file layouts and HTML-ready captions.
-pipeline/standalone.py	8a06a1ed3c39	Embed scripts, geometry and styling in portable offline HTML
+pipeline/stage_publishing.py	313c3ab15cdf	Stage platform-specific uploads with licenses and attribution included.
+pipeline/standalone.py	53e421f05b3e	Embed browser assets and replay data into portable UTF-8 HTML.
 pipeline/train.py	15ad5017685a	Fit and export ETA models and measure chronological test error
 pipeline/validate.py	84afcc150a00	Check geometry, all sample shards, joins and model parity
 requirements.txt	39be7ff5bf37	Python environment dependencies for data generation and model training
@@ -64,10 +76,11 @@ tracker/Cargo.toml	98a958e8caf8	Rust crate metadata and Axum/Tokio dependency de
 tracker/DIR.md	6806253875fa	Rust crate and the server implementation.
 tracker/src/DIR.md	9389eae70541	API, replay timing, HTTP events, portable model inference and embedded tests.
 tracker/src/main.rs	c6e0722f57cb	Rust ETA endpoint, distance-based replay, SSE and model parity tests
+watch.html	860e848e5b82	Responsive video player with playback controls, captions and source attribution.
 web/DIR.md	010f7b8ab68f	Dashboard, trip state, replay geometry, camera modes and pinned viewer dependencies.
 web/app.js	d1db87e85c92	Coordinate the three camera choices and synchronized replay HUD
 web/demo-data.json	8289a5914b1c	Browser-ready road network, named segments and 25 selectable routes
-web/index.html	2490ae8452e8	Navigation dashboard with Traffic, City and Route view controls
+web/index.html	ac4e3ca8fa05	Editable BoroughDrive dashboard entry point with three navigation views.
 web/package.json	6883dfe622a9	Pinned Three.js version and package commands
 web/scene.js	1a6a0735825f	Route interpolation, turn detection, minimap and Canvas camera fallback
 web/style.css	0fdeca298329	Responsive navigation dashboard with light Traffic view styling

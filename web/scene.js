@@ -254,7 +254,7 @@ export function createCanvas(host) {
       render();
     },
     update(point) { marker = point; render(); },
-    setFollow(value) { follow = value; render(); },
+    setView(mode) { follow = mode !== "route"; render(); },
     dispose() { observer.disconnect(); canvas.remove(); }
   };
 }

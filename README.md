@@ -147,6 +147,11 @@ git log -1 --format=fuller -- pipeline/build_site.py
 
 ## Dataset ownership and submission
 
+[Executed benchmark notebook](https://huggingface.co/zubairH123/boroughdrive-nyc-eta/blob/main/notebook.ipynb)
+and [Run in Colab](https://huggingface.co/zubairH123/boroughdrive-nyc-eta/colab)
+show measured CPU results, plots, input revisions and an explicit GPU status.
+See [Hugging Face publishing and Trusted Publishers](docs/HUGGINGFACE.md).
+
 **Copyright (c) 2026 Syed Zubair Hussain Shah.** Your original synthetic
 records are licensed **CC BY 4.0**, with attribution to you. You retain
 copyright while allowing reuse under that license. NYC street source data

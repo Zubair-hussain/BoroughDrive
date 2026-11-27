@@ -25,6 +25,10 @@ configs:
 ---
 # BoroughDrive — NYC Synthetic Fleet GPS and ETA Dataset
 
+![BoroughDrive promotional artwork](assets/tesla-thumbnail.png)
+
+*Supplied promotional artwork with earlier BoroughSignal branding; not a screenshot of the current demo.*
+
 [Dataset](https://huggingface.co/datasets/zubairH123/boroughdrive-nyc-fleet-gps-eta) | [ETA model](https://huggingface.co/zubairH123/boroughdrive-nyc-eta) | [Live demo](https://zubair-hussain.github.io/BoroughDrive/) | [Video](https://zubair-hussain.github.io/BoroughDrive/watch.html)
 
 
@@ -50,3 +54,29 @@ Suggested use cases include fleet replay, data ingestion QA, ETA model experimen
 records are CC BY 4.0. See `LICENSE-DATA.md` and `LICENSE-CC-BY-4.0.txt` in this
 dataset release for scope and attribution. NYC source geometry retains its
 source terms. [Project and provenance](https://github.com/Zubair-hussain/BoroughDrive).
+
+## Executed benchmarks and runnable notebook
+
+[View the executed notebook](notebook.ipynb) | [Run in Colab](https://huggingface.co/zubairH123/boroughdrive-nyc-eta/colab) | [Measured JSON report](benchmarks.json) | [CSV table](benchmark-table.csv)
+
+![Measured benchmark results](benchmark-results.png)
+
+The notebook verifies all four Parquet shards, checks trip/telemetry joins and
+chronological splits, compares the route-median baseline with fresh CPU fits
+and the published portable model, and displays accuracy, error and timing charts.
+Saved outputs come from an actual GitHub Actions run. Input revisions, hardware,
+package versions and the timing protocol are recorded in the JSON report.
+CPU-only runs explicitly skip CUDA. These are synthetic-data results and do
+not establish real fleet accuracy or GPU speedups. The Hub renders saved outputs;
+use Colab to start your own live session.
+
+[![Run benchmarks](https://github.com/Zubair-hussain/BoroughDrive/actions/workflows/publish-huggingface.yml/badge.svg)](https://github.com/Zubair-hussain/BoroughDrive/actions/workflows/publish-huggingface.yml)
+
+## Trusted Publishers
+
+This repository accepts benchmark publications from the BoroughDrive GitHub
+Actions workflow using repository-scoped, short-lived OIDC credentials.
+The publisher is restricted to `Zubair-hussain/BoroughDrive`, `main`, and
+`.github/workflows/publish-huggingface.yml`. This setting authenticates uploads;
+it is not an endorsement or independent benchmark certification.
+[Setup and reproduction instructions](PUBLISHING.md).

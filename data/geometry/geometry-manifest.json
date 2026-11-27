@@ -1,0 +1,14 @@
+{
+  "geometry": "nyc",
+  "coverage": "citywide_centerlines_with_five_demo_districts",
+  "roads": 136825,
+  "visual_roads": 8400,
+  "routes": 180,
+  "source_url": "https://data.cityofnewyork.us/d/inkn-q76z",
+  "snapshot_sha256": "5fdfacde3b4ccc1d5032dc4880aa1307a75be9743f6f51af39d76e7f4c31fc4e",
+  "files": {
+    "roads.geojson": "ef05a40ce2aff74fa78f70c9cd15b6ec118bef1918e674601ff364a759069cf0",
+    "routes.json": "b8758fbb7a6e8f8b73075a1f7629e7acdfc45a171733d50ca5dbcf8b98050edf",
+    "visual-roads.geojson": "01c2bde22cd1ed07f7576102e3b7837d7d34e0a9bf8d5a8477ff4554785044e8"
+  }
+}

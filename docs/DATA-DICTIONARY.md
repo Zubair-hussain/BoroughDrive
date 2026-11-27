@@ -46,4 +46,4 @@ The seven numeric trip features from `distance_m` through `borough_code` are the
 
 ## Reuse and attribution
 
-Published City geometry remains subject to the [NYC Open Data terms](https://data.cityofnewyork.us/stories/s/Terms-of-Use/k9k7-3cje). Credit the source in any public release. The simulator, original synthetic records, trained artifact, branding and article are authored for Syed Zubair Hussain Shah. The public release metadata leaves the choice of reuse terms to the publisher. The included Three.js vendor files retain their upstream MIT license.
+Published City geometry remains subject to the [NYC Open Data terms](https://data.cityofnewyork.us/stories/s/Terms-of-Use/k9k7-3cje). Credit the source in any public release. Copyright (c) 2026 Syed Zubair Hussain Shah applies to the original contributions. Original synthetic records, trained artifacts and media use [CC BY 4.0](../LICENSE-DATA.md); original software and documentation use [MIT](../LICENSE). Ownership remains with the author. The included Three.js vendor files retain their upstream MIT license. See the dataset license for source-derived exclusions and submission attribution.

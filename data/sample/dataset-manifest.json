@@ -1,0 +1,54 @@
+{
+  "seed": 20261127,
+  "format": "parquet",
+  "source": "nyc",
+  "synthetic": true,
+  "target_bytes": 0,
+  "data_bytes": 5415213,
+  "trips": 6000,
+  "events": 240000,
+  "samples_per_trip": 40,
+  "split_counts": {
+    "train": 4206,
+    "validation": 919,
+    "test": 875
+  },
+  "borough_counts": {
+    "Manhattan": 1125,
+    "Brooklyn": 1216,
+    "Queens": 1186,
+    "Bronx": 1231,
+    "Staten Island": 1242
+  },
+  "routes_sha256": "b8758fbb7a6e8f8b73075a1f7629e7acdfc45a171733d50ca5dbcf8b98050edf",
+  "files": [
+    {
+      "path": "trips/part-00000.parquet",
+      "bytes": 53757,
+      "rows": 3000,
+      "sha256": "6dcbdf8a85871d461c55b66b5355e17c16abec8c4c6585ada8b737474b5427a3",
+      "description": "Trip summary and ETA label"
+    },
+    {
+      "path": "telemetry/part-00000.parquet",
+      "bytes": 2661659,
+      "rows": 120000,
+      "sha256": "8bd27e1833154965bdf08d4f1cd60eb86ff94c21e0da384af904b0b69f8469b2",
+      "description": "Timestamped synthetic GPS observations keyed by trip_id and sequence"
+    },
+    {
+      "path": "trips/part-00001.parquet",
+      "bytes": 53444,
+      "rows": 3000,
+      "sha256": "cb89d1bff5db104e75ce1ea4088f3689b287009d94bad00584ec548cb82d630c",
+      "description": "Trip summary and ETA label"
+    },
+    {
+      "path": "telemetry/part-00001.parquet",
+      "bytes": 2646353,
+      "rows": 120000,
+      "sha256": "d9e633180a327f02396a35e60b55a78c4d2e8d9e76cca00e80035bd31e23ed9c",
+      "description": "Timestamped synthetic GPS observations keyed by trip_id and sequence"
+    }
+  ]
+}

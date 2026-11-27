@@ -141,3 +141,26 @@ footer span { margin: 0 5px; }
   .map-tools button { padding: 5px; font-size: 10px; }
   .scene-notes { font-size: 9px; flex-direction: column; gap: 1px; }
 }
+
+.map-panel[data-view="traffic"] { background: #e3e8ed; border-color: #c1c8d2; }
+.map-panel[data-view="traffic"] .map-vignette { background: none; }
+.map-panel[data-view="traffic"] .map-top { align-items: flex-start; }
+.map-panel[data-view="traffic"] .map-tools,
+.map-panel[data-view="traffic"] .guidance,
+.map-panel[data-view="traffic"] .speed-card {
+  background: #f7fafcee; border-color: #a5aebe; box-shadow: 0 4px 12px #1420381c;
+}
+.map-panel[data-view="traffic"] .guidance strong,
+.map-panel[data-view="traffic"] #vehicle-speed { color: #18263e; }
+.map-panel[data-view="traffic"] #direction-icon { background: #deebff; color: #254895; }
+.map-panel[data-view="traffic"] .guidance .maneuver,
+.map-panel[data-view="traffic"] #turn-distance,
+.map-panel[data-view="traffic"] .speed-card small { color: #374965; }
+.map-panel[data-view="traffic"] .map-tools button { color: #34475f; }
+.map-panel[data-view="traffic"] .map-tools button[aria-pressed="true"] { background: #253858; color: #f4f7fb; }
+.map-panel[data-view="traffic"] .scene-notes {
+  align-items: center; background: #f7fafcee; border: 1px solid #a5aebe; border-radius: 7px;
+  color: #293b55; padding: 5px 8px; text-shadow: none;
+}
+.map-panel[data-view="traffic"] #renderer { color: #415573; }
+#traffic-count { color: #254895; font-weight: 750; }

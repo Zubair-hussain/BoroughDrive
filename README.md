@@ -4,7 +4,7 @@ BoroughSignal is a New York City fleet-tracking portfolio demo. It includes city
 
 ## Try the sample
 
-Open `BoroughSignal-Demo.html` from the release in a modern local browser. Select a borough, choose a route, review the estimate and start replay. The Three.js modules and route data are embedded. Open this repository's `web/` folder through a static HTTP server for the editable browser version.
+Open `BoroughSignal-Demo.html` from the release in a modern local browser. Select a borough and route, then start the replay. **Drive view** is the street-level chase camera. **Route view** shows the full route from overhead. The selected vehicle, next turn, remaining distance and estimated time update together. The Three.js modules and route data are embedded. Open this repository's `web/` folder through a static HTTP server for the editable browser version.
 
 ```bash
 python -m http.server 8787 --directory web
@@ -17,7 +17,7 @@ cargo test --manifest-path tracker/Cargo.toml
 cargo run --release --manifest-path tracker/Cargo.toml
 ```
 
-The sample delivers 136,825 normalized road parts, 8,400 visual source parts across five demo windows, 180 routes, 6,000 trips and 240,000 observations. Every borough has five selectable demo routes. The two pairs of original Parquet shards total 5,415,213 bytes. The sample model's test MAE is 14.89 s versus 28.67 s for the per-route median, on 875 held-out synthetic trips. These results reflect simulation, and the 3D building blocks are decorative.
+The sample delivers 136,825 normalized road parts, 8,400 visual source parts across five demo windows, 180 routes, 6,000 trips and 240,000 observations. Every borough has five selectable demo routes. The two pairs of original Parquet shards total 5,415,213 bytes. The sample model's test MAE is 14.89 s versus 28.67 s for the per-route median, on 875 held-out synthetic trips. These results reflect simulation. Chase-camera traffic, building appearances, lane layouts and signage are illustrative. The demo uses actual street centerlines and their names when available. Replay compresses trip time, and its speed selector controls playback.
 
 ## Regenerate and test
 

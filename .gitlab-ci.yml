@@ -1,0 +1,13 @@
+image: python:3.12-alpine
+
+stages:
+  - deploy
+
+deploy-pages:
+  stage: deploy
+  script:
+    - python pipeline/build_site.py --out public
+  pages:
+    publish: public
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'

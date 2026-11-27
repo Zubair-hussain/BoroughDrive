@@ -1,6 +1,5 @@
 ---
-license: other
-license_name: publisher-specified
+license: cc-by-4.0
 pipeline_tag: tabular-regression
 tags:
   - eta-prediction
@@ -11,7 +10,7 @@ tags:
   - scikit-learn
   - gradient-boosting
 ---
-# BoroughSignal — NYC Fleet ETA Regression
+# BoroughDrive — NYC Fleet ETA Regression
 
 The trained gradient-boosted tree model predicts elapsed trip seconds from seven predeparture features. The model was trained with scikit-learn. The portable JSON artifact includes split thresholds, leaves, feature order and intercept. It is designed for BoroughSignal's Rust tracker and can be evaluated with the included Python inference function.
 
@@ -34,3 +33,8 @@ python inference.py --model eta-model.json 1320 12 17 3 0 0.30 0
 Input order is distance in meters, number of road parts, departure hour in NYC local time, day of week with Monday = 0, weather code, congestion from 0 to 1, borough code.
 
 **Publisher:** Syed Zubair Hussain Shah. [Work with Zubair](https://zubairhussain.xyz/).
+
+**License:** Copyright (c) 2026 Syed Zubair Hussain Shah. The original model
+artifact is CC BY 4.0; `inference.py` uses the included MIT software license.
+See `LICENSE-DATA.md` for scope and the included full Creative Commons text.
+[Source repository](https://github.com/Zubair-hussain/BoroughDrive).

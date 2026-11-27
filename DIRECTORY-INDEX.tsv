@@ -1,5 +1,5 @@
 Directory	Guide	Commit	Files in subtree	Description
-.	README.md	76bdc979440f	99	BoroughDrive demo, video player, licenses, deployment configuration and project guides.
+.	README.md	76bdc979440f	102	BoroughDrive demo, video player, licenses, deployment configuration and project guides.
 .github	.github/DIR.md	5fde5fdb9e47	4	GitHub deployment configuration and automation.
 .github/workflows	.github/workflows/DIR.md	32d1bedafeec	3	GitHub Pages workflow for the HTML demo and video.
 data	data/DIR.md	4afb936996fd	14	Release geometry and original synthetic fleet data.
@@ -8,7 +8,7 @@ data/sample	data/sample/DIR.md	025a7e796cd2	8	The shipped preview contains 6,000
 data/sample/telemetry	data/sample/telemetry/DIR.md	6f8cfdc93f65	3	Two Parquet files of 120,000 position observations each.
 data/sample/trips	data/sample/trips/DIR.md	f5958e1c25b5	3	Two Parquet files of 3,000 trip summaries each.
 docs	docs/DIR.md	f3ecfe9b1fd5	12	Field dictionary, article, verification, publishing instructions and copy for public listings.
-huggingface	huggingface/DIR.md	f65c2709c9f0	11	Templates and helpers for separate dataset and model repositories.
+huggingface	huggingface/DIR.md	f65c2709c9f0	14	Templates and helpers for separate dataset and model repositories.
 huggingface/dataset	huggingface/dataset/DIR.md	5767aed31f59	2	Metadata, Parquet configurations, loading example and source notes.
 huggingface/model	huggingface/model/DIR.md	6b2edff238c0	3	Model card and standard-library inference script.
 kaggle	kaggle/DIR.md	280911ca9d8c	4	Reproducible notebook, notebook generator, and copy for the dataset listing.

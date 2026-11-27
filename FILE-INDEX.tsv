@@ -61,7 +61,7 @@ pipeline/build_site.py	6324f41b7034	Stage only the demo, video, captions and not
 pipeline/demo.py	dba7976a1756	Prepare routable geometry and outgoing street names for the browser
 pipeline/generate.py	98634cd086ca	Seeded fleet trip and telemetry generator with sharded byte-target mode
 pipeline/release.py	d1ffc6896604	Build the ZIP and verify individual Git commits, directory guides and SHA-256 contents.
-pipeline/roads.py	a134beb15a1c	Fetch or normalize NYC streets and sample connected route paths
+pipeline/roads.py	757d94b	Fetch or normalize NYC streets and sample connected route paths
 pipeline/stage_publishing.py	313c3ab15cdf	Stage platform-specific uploads with licenses and attribution included.
 pipeline/standalone.py	53e421f05b3e	Embed browser assets and replay data into portable UTF-8 HTML.
 pipeline/train.py	15ad5017685a	Fit and export ETA models and measure chronological test error

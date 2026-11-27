@@ -1,6 +1,5 @@
 ---
-license: other
-license_name: publisher-specified
+license: cc-by-4.0
 tags:
   - synthetic
   - geospatial
@@ -24,7 +23,7 @@ configs:
       - split: sample
         path: data/telemetry/*.parquet
 ---
-# BoroughSignal — NYC Synthetic Fleet GPS and ETA Dataset
+# BoroughDrive — NYC Synthetic Fleet GPS and ETA Dataset
 
 **Original synthetic fleet records on New York City roads.** The preview has 6,000 trips, 240,000 GPS-like observations, and 180 generated paths across five boroughs. Citywide GeoJSON contains 136,825 normalized centerline parts from NYC Open Data. The browser prototype renders five neighborhoods in Three.js and can play back routes through a Rust service.
 
@@ -43,3 +42,8 @@ print(next(iter(trips)))
 Suggested use cases include fleet replay, data ingestion QA, ETA model experiments, and evaluating how applications handle noisy GPS. Positions, congestion and trip durations are simulated. [NYC Open Data Centerline](https://data.cityofnewyork.us/d/inkn-q76z) supplies the street shapes.
 
 **Publisher:** Syed Zubair Hussain Shah. [Work with Zubair](https://zubairhussain.xyz/).
+
+**License:** Copyright (c) 2026 Syed Zubair Hussain Shah. Original synthetic
+records are CC BY 4.0. See `LICENSE-DATA.md` and `LICENSE-CC-BY-4.0.txt` in this
+dataset release for scope and attribution. NYC source geometry retains its
+source terms. [Project and provenance](https://github.com/Zubair-hussain/BoroughDrive).

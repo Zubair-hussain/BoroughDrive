@@ -25,6 +25,9 @@ configs:
 ---
 # BoroughDrive — NYC Synthetic Fleet GPS and ETA Dataset
 
+[Dataset](https://huggingface.co/datasets/zubairH123/boroughdrive-nyc-fleet-gps-eta) | [ETA model](https://huggingface.co/zubairH123/boroughdrive-nyc-eta) | [Live demo](https://zubair-hussain.github.io/BoroughDrive/) | [Video](https://zubair-hussain.github.io/BoroughDrive/watch.html)
+
+
 **Original synthetic fleet records on New York City roads.** The preview has 6,000 trips, 240,000 GPS-like observations, and 180 generated paths across five boroughs. Citywide GeoJSON contains 136,825 normalized centerline parts from NYC Open Data. The browser prototype renders five neighborhoods in Three.js and can play back routes through a Rust service.
 
 - **Trips** contains the model features and duration label. The config is exposed as `sample`. Filter its `split` column for the chronological train (4,206), validation (919), and test (875) groups.
@@ -35,7 +38,7 @@ configs:
 
 ```python
 from datasets import load_dataset
-trips = load_dataset("YOUR_NAMESPACE/boroughsignal-nyc-fleet-gps-eta", "trips", split="sample", streaming=True)
+trips = load_dataset("zubairH123/boroughdrive-nyc-fleet-gps-eta", "trips", split="sample", streaming=True)
 print(next(iter(trips)))
 ```
 

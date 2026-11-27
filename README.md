@@ -48,6 +48,13 @@ python -m pipeline.validate --data /path/to/storage/boroughsignal-30gb --out wor
 
 The generator writes paired shards with SHA-256 checksums, recording the measured total. It uses bounded batches and never loads the full release into memory. The notebook's default training cap is 250,000 trip rows. Increase it after measuring available RAM and model fit time. It trains on trip summaries while retaining the telemetry table for replay and evaluation. The included sample and a smaller byte-target build were validated locally. The 30 GB profile is a reproducible target awaiting a build on larger storage.
 
+## Release and publication
+
+- [Release guide and verification](docs/RELEASE-GUIDE.md)
+- [File inventory and individual Git commits](FILE-INDEX.tsv)
+- [Directory guide commits](DIRECTORY-INDEX.tsv)
+- [Portfolio case-study copy](docs/PORTFOLIO.md)
+
 ## Publish and reproduce
 
 - [Field and source documentation](docs/DATA-DICTIONARY.md)

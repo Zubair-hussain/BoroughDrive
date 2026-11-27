@@ -1,0 +1,39 @@
+{
+  "engine": "sklearn",
+  "library": {
+    "scikit-learn": "1.8.0"
+  },
+  "wall_s_including_export": 0.9189,
+  "train_rows": 4206,
+  "rows_loaded": 6000,
+  "data_source": "nyc",
+  "synthetic": true,
+  "data_manifest_sha256": "eabd299409106876fd1a28b4ab3721f4ab1db33ad9379f6bf77e8c72c51d8288",
+  "portable_parity_max_delta_s": 0.0,
+  "validation": {
+    "rows": 919,
+    "route_median": {
+      "mae_s": 29.5609,
+      "rmse_s": 46.0828,
+      "p90_abs_error_s": 64.0
+    },
+    "model": {
+      "mae_s": 16.0217,
+      "rmse_s": 22.9208,
+      "p90_abs_error_s": 35.1548
+    }
+  },
+  "test": {
+    "rows": 875,
+    "route_median": {
+      "mae_s": 28.6737,
+      "rmse_s": 40.0511,
+      "p90_abs_error_s": 62.0
+    },
+    "model": {
+      "mae_s": 14.8854,
+      "rmse_s": 21.0834,
+      "p90_abs_error_s": 32.0277
+    }
+  }
+}

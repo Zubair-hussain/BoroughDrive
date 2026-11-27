@@ -9,24 +9,26 @@ tags:
   - fleet-tracking
   - eta-prediction
   - parquet
+  - transportation
+  - time-series
 language:
   - en
 configs:
   - config_name: trips
     default: true
     data_files:
-      - split: all
+      - split: sample
         path: data/trips/*.parquet
   - config_name: telemetry
     data_files:
-      - split: all
+      - split: sample
         path: data/telemetry/*.parquet
 ---
-# BoroughSignal — NYC Fleet GPS and ETA Dataset
+# BoroughSignal — NYC Synthetic Fleet GPS and ETA Dataset
 
 **Original synthetic fleet records on New York City roads.** The preview has 6,000 trips, 240,000 GPS-like observations, and 180 generated paths across five boroughs. Citywide GeoJSON contains 136,825 normalized centerline parts from NYC Open Data. The browser prototype renders five neighborhoods in Three.js and can play back routes through a Rust service.
 
-- **Trips** contains the model features and duration label. Filter the `split` column for the chronological train, validation, and test groups.
+- **Trips** contains the model features and duration label. The config is exposed as `sample`. Filter its `split` column for the chronological train (4,206), validation (919), and test (875) groups.
 - **Telemetry** contains 40 timestamped GPS-like observations per trip. Join it on `trip_id`.
 - **Geometry** contains GIS-ready street lines and the simulator route catalog.
 - **Dataset manifest** gives a description, row count, byte count and SHA-256 for each shard.
@@ -34,7 +36,7 @@ configs:
 
 ```python
 from datasets import load_dataset
-trips = load_dataset("YOUR_NAMESPACE/boroughsignal-nyc-fleet-gps-eta", "trips", split="all", streaming=True)
+trips = load_dataset("YOUR_NAMESPACE/boroughsignal-nyc-fleet-gps-eta", "trips", split="sample", streaming=True)
 print(next(iter(trips)))
 ```
 

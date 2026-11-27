@@ -1,26 +1,19 @@
 1
-00:00:00,250 --> 00:00:05,910
-Meet Borough Signal. Replay a New York City delivery and
-follow the vehicle from street level.
+00:00:00,000 --> 00:00:04,000
+BoroughSignal. NYC fleet navigation.
 
 2
-00:00:06,750 --> 00:00:15,155
-The highlighted lane marks the path ahead. As the vehicle
-moves, the turn card updates and the trip panel counts down
-the estimated arrival time.
+00:00:04,000 --> 00:00:11,000
+Traffic view shows the vehicle, nearby simulated traffic and the planned lane.
 
 3
-00:00:16,000 --> 00:00:20,460
-Switch to route view to see the full trip. Both views
-follow the same vehicle.
+00:00:11,000 --> 00:00:16,500
+City view follows the same vehicle through a 3D streetscape.
 
 4
-00:00:21,292 --> 00:00:28,632
-The streets come from New York City Open Data. Traffic and
-the city scene are simulated. A trained model estimates
-trip duration.
+00:00:16,500 --> 00:00:21,000
+Route view shows the full trip and the remaining distance.
 
 5
-00:00:29,500 --> 00:00:35,565
-Try the offline demo. Need a fleet dashboard or a delivery
-time prototype? Work with Zubair.
+00:00:21,000 --> 00:00:25,000
+Explore BoroughSignal at zubairhussain.xyz.

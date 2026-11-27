@@ -1,6 +1,64 @@
-# BoroughSignal
+# BoroughDrive
 
-BoroughSignal is a New York City fleet-tracking portfolio demo. It includes citywide road geometry sourced from NYC Open Data, original trip and GPS simulation in all five boroughs, a fitted ETA model, a Rust replay service and an offline Three.js client.
+[![Deploy demo](https://github.com/Zubair-hussain/BoroughDrive/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/Zubair-hussain/BoroughDrive/actions/workflows/deploy-pages.yml)
+[![Software: MIT](https://img.shields.io/badge/software-MIT-blue)](LICENSE)
+[![Dataset: CC BY 4.0](https://img.shields.io/badge/dataset-CC_BY_4.0-green)](LICENSE-DATA.md)
+[![docs/](https://img.shields.io/badge/docs%2F-file_guide-orange)](docs/README.md)
+
+**NYC fleet simulation with Tesla-inspired 3D navigation, route playback and ETA prediction.**
+
+[Launch the HTML demo](https://zubair-hussain.github.io/BoroughDrive/) ·
+[Play the walkthrough video](https://zubair-hussain.github.io/BoroughDrive/watch.html) ·
+[Documentation](docs/README.md) · [GitLab setup](docs/GITLAB.md)
+
+BoroughDrive combines citywide NYC street geometry with original synthetic
+trips, GPS observations, a fitted ETA model, a Rust replay service and an
+offline Three.js client. It is an independent portfolio and research project.
+Tesla is a visual reference; there is no Tesla affiliation or integration.
+
+This repository continues the **BoroughSignal** release. Existing filenames,
+Python commands and notebook paths retain that name for compatibility.
+
+## Table of contents
+
+- [Demo video](#demo-video)
+- [What is included](#what-is-included)
+- [Try the sample](#try-the-sample)
+- [Regenerate and test](#regenerate-and-test)
+- [Build the 30 GB release](#build-the-30-gb-release)
+- [Deploy on GitHub and GitLab](#deploy-on-github-and-gitlab)
+- [Documentation and file descriptions](#documentation-and-file-descriptions)
+- [Dataset ownership and submission](#dataset-ownership-and-submission)
+- [License and attribution](#license-and-attribution)
+- [Release and publication](#release-and-publication)
+- [Publish and reproduce](#publish-and-reproduce)
+
+## Demo video
+
+[![Play the 25-second BoroughDrive walkthrough](media/BoroughSignal-Cover.png)](https://zubair-hussain.github.io/BoroughDrive/watch.html)
+
+**[Play the video in your browser](https://zubair-hussain.github.io/BoroughDrive/watch.html)**
+or [open the repository MP4](media/BoroughSignal-Explainer.mp4).
+The silent 1080p video demonstrates Traffic, City and Route views. The hosted
+player has playback controls and optional English descriptions. The README's
+cover opens that player; it does not depend on inline video support in a
+Markdown renderer.
+
+## What is included
+
+| Component | Included sample |
+|---|---|
+| NYC geometry | 136,825 normalized road parts; 8,400 visual road parts |
+| Simulated routes | 180 generated routes; 25 selectable demo routes |
+| Trip data | 6,000 original synthetic trips in Parquet |
+| GPS-like telemetry | 240,000 observations, 40 per trip |
+| ETA experiment | Portable model, baseline metrics and inference example |
+| Browser demo | Three synchronized views; self-contained offline HTML |
+| Replay backend | Optional Rust HTTP and event-stream service |
+| Publishing | Kaggle notebook and Hugging Face dataset/model cards |
+
+This is a simulation. It does not provide live traffic or real fleet positions.
+Model results describe held-out simulated trips, not production accuracy.
 
 ## Try the sample
 
@@ -48,8 +106,72 @@ python -m pipeline.validate --data /path/to/storage/boroughsignal-30gb --out wor
 
 The generator writes paired shards with SHA-256 checksums, recording the measured total. It uses bounded batches and never loads the full release into memory. The notebook's default training cap is 250,000 trip rows. Increase it after measuring available RAM and model fit time. It trains on trip summaries while retaining the telemetry table for replay and evaluation. The included sample and a smaller byte-target build were validated locally. The 30 GB profile is a reproducible target awaiting a build on larger storage.
 
+## Deploy on GitHub and GitLab
+
+**GitHub:** the repository is
+[`Zubair-hussain/BoroughDrive`](https://github.com/Zubair-hussain/BoroughDrive).
+The [Pages workflow](.github/workflows/deploy-pages.yml) publishes the HTML
+demo, video player, captions and notices. Changes to website inputs on `main`
+trigger deployment. See [GitHub Pages setup](docs/GITHUB-PAGES.md).
+
+**GitLab:** the included [.gitlab-ci.yml](.gitlab-ci.yml) publishes the same
+website from the default branch. Follow [GitLab setup](docs/GITLAB.md) to add
+your own project remote and push this history there.
+
+To stage the exact site locally into a new directory:
+
+```bash
+python pipeline/build_site.py --out work/site-preview
+python -m http.server 8787 --directory work/site-preview
+```
+
+Open `http://127.0.0.1:8787/` for the demo or `/watch.html` for the video.
+Choose an unused output directory for each build.
+
+## Documentation and file descriptions
+
+The **[docs/ guide](docs/README.md)** explains the architecture, every tracked
+file, dataset submissions and licensing. The [file index](FILE-INDEX.tsv)
+records each file's description and its latest individual Git commit.
+The [directory index](DIRECTORY-INDEX.tsv) explains the folder structure.
+
+Each file is committed separately with a descriptive subject and commit body.
+To review one file's history:
+
+```bash
+git log --follow -- README.md
+git log -1 --format=fuller -- pipeline/build_site.py
+```
+
+## Dataset ownership and submission
+
+**Copyright (c) 2026 Syed Zubair Hussain Shah.** Your original synthetic
+records are licensed **CC BY 4.0**, with attribution to you. You retain
+copyright while allowing reuse under that license. NYC street source data
+retains its source terms.
+
+Use [LICENSE-DATA.md](LICENSE-DATA.md) for the attribution text and exact scope.
+For Kaggle, choose **CC BY 4.0** for the synthetic records. The Hugging Face
+dataset card declares `cc-by-4.0`. The [publishing guide](docs/PUBLISHING.md)
+explains the upload layouts. These files prepare a submission; Kaggle and
+Hugging Face publication and review are separate steps.
+
+## License and attribution
+
+| Material | Terms |
+|---|---|
+| Original software and documentation | [MIT](LICENSE), copyright Syed Zubair Hussain Shah |
+| Original synthetic dataset, model artifacts and media | [CC BY 4.0](LICENSE-DATA.md), same author |
+| NYC street geometry | [NYC Open Data source terms](https://data.cityofnewyork.us/stories/s/Terms-of-Use/k9k7-3cje) |
+| Bundled Three.js | [Upstream MIT notice](web/vendor/LICENSE) |
+
+The full Creative Commons legal text is included in
+[LICENSE-CC-BY-4.0.txt](LICENSE-CC-BY-4.0.txt). No third-party ownership or
+trademark rights are claimed.
+
 ## Release and publication
 
+- [Deploy the HTML demo with GitHub Pages](docs/GITHUB-PAGES.md)
 - [Release guide and verification](docs/RELEASE-GUIDE.md)
 - [File inventory and individual Git commits](FILE-INDEX.tsv)
 - [Directory guide commits](DIRECTORY-INDEX.tsv)

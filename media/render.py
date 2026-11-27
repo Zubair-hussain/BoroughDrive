@@ -1,174 +1,154 @@
-"""Render a narrated 16:9 SaaS explainer from the captured Three.js app."""
+"""Render a silent 1080p product film using screenshots captured by tests/browser.py."""
+
 import argparse
-from dataclasses import dataclass
-from pathlib import Path
 from functools import lru_cache
-from textwrap import wrap
+from pathlib import Path
 import subprocess
-import tempfile
-import wave
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-SIZE = (1280, 720)
+SIZE = (1920, 1080)
 FPS = 24
-INK = "#0b1720"
-MINT = "#98fac6"
-WHITE = "#edf7f5"
-MUTED = "#a7bec0"
-EDGE = "#39465f"
-FONT = "/usr/share/fonts/truetype/dejavu/"
+RED = "#cf2439"
+INK = "#171c26"
+MUTED = "#51596a"
+STUDIO = "#f7f7f6"
+DARK = "#111520"
+FONT_ROOT = Path("/usr/share/fonts/truetype/liberation")
 
-
-@dataclass(frozen=True)
-class Shot:
-    title: tuple
-    voice: str
-    mode: str
-    feature: str
-
-
+# Shot bounds also define the timing of the optional transcript captions.
 SHOTS = (
-    Shot(("See where your fleet is headed.",),
-         "Meet Borough Signal. Replay a New York City delivery and follow the vehicle from street level.",
-         "drive", "FLEET NAVIGATION"),
-    Shot(("See the next turn before you reach it.",),
-         "The highlighted lane marks the path ahead. As the vehicle moves, the turn card updates and the trip panel counts down the estimated arrival time.",
-         "guidance", "TURN GUIDANCE"),
-    Shot(("See the entire route.",),
-         "Switch to route view to see the full trip. Both views follow the same vehicle.",
-         "overview", "ROUTE OVERVIEW"),
-    Shot(("NYC streets.", "Simulated fleet."),
-         "The streets come from New York City Open Data. Traffic and the city scene are simulated. A trained model estimates trip duration.",
-         "data", "DATA AND ETA"),
-    Shot(("What would your", "fleet look like?"),
-         "Try the offline demo. Need a fleet dashboard or a delivery time prototype? Work with Zubair.",
-         "outro", "TRY THE DEMO"),
+    ("traffic-hero", 96, "BoroughSignal. NYC fleet navigation."),
+    ("traffic", 168, "Traffic view shows the vehicle, nearby simulated traffic and the planned lane."),
+    ("drive", 132, "City view follows the same vehicle through a 3D streetscape."),
+    ("view", 108, "Route view shows the full trip and the remaining distance."),
+    ("end", 96, "Explore BoroughSignal at zubairhussain.xyz."),
 )
-
-def call(*command):
-    subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
 
 
 @lru_cache
-def font(size, kind="bold"):
-    files = {"bold": "DejaVuSans-Bold.ttf", "regular": "DejaVuSans.ttf", "mono": "DejaVuSansMono.ttf"}
-    return ImageFont.truetype(FONT + files[kind], size)
+def font(size, bold=False):
+    name = "LiberationSans-Bold.ttf" if bold else "LiberationSans-Regular.ttf"
+    return ImageFont.truetype(str(FONT_ROOT / name), size)
 
 
-def background():
-    image = Image.new("RGB", SIZE)
+@lru_cache(maxsize=5)
+def source(path):
+    with Image.open(path) as image:
+        return image.convert("RGB")
+
+
+def text(draw, point, value, size, color, bold=False, centered=False):
+    draw.text(point, value, font=font(size, bold), fill=color, anchor="mt" if centered else "lt")
+
+
+def nameplate(draw, x=82, y=66):
+    draw.rounded_rectangle((x, y, x+42, y+42), radius=8, fill=RED)
+    for x1, y1, x2, y2 in ((12,30,18,17), (19,32,25,12), (26,27,32,18)):
+        draw.line((x+x1,y+y1,x+x2,y+y2), fill=STUDIO, width=3)
+    text(draw, (x+55,y+8), "BoroughSignal", 28, INK, True)
+
+
+def frame_app(image, path, left, top, width):
+    height = width * 9 // 16
     draw = ImageDraw.Draw(image)
-    for y in range(SIZE[1]):
-        ratio = y / SIZE[1]
-        draw.line((0, y, SIZE[0], y), fill=(int(13+6*ratio), int(17+9*ratio), int(29+15*ratio)))
+    draw.rounded_rectangle((left-13,top-13,left+width+13,top+height+13),radius=23,fill="#252936")
+    image.paste(source(path).resize((width,height), Image.Resampling.LANCZOS),(left,top))
+
+
+def intro(path):
+    image = Image.new("RGB", SIZE, STUDIO)
+    scene = source(path).crop((59,250,1059,694))
+    image.paste(ImageOps.fit(scene, (1920,775), Image.Resampling.LANCZOS, centering=(.5,.60)),(0,0))
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0,0,1920,5),fill=RED)
+    draw.rectangle((82,844,138,851),fill=RED)
+    text(draw,(80,878),"BoroughSignal",96,INK,True)
+    text(draw,(1240,917),"NYC FLEET NAVIGATION",32,MUTED,True)
     return image
 
 
-def framed(canvas, shot, box, radius=13):
-    left, top, width, height = box
-    draw = ImageDraw.Draw(canvas)
-    draw.rounded_rectangle((left-3, top-3, left+width+3, top+height+3), radius=radius+2, fill="#20293c", outline=EDGE)
-    copy = ImageOps.fit(shot, (width,height), Image.Resampling.LANCZOS)
-    mask = Image.new("L", (width,height))
-    ImageDraw.Draw(mask).rounded_rectangle((0,0,width-1,height-1), radius=radius, fill=255)
-    canvas.paste(copy, (left,top), mask)
+def feature(path, kind):
+    light = kind == "traffic"
+    image = Image.new("RGB", SIZE, STUDIO if light else DARK)
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0,0,1920,5),fill=RED)
+    frame_app(image, path, 555, 187, 1284)
+    if light:
+        nameplate(draw)
+    label, headline, description = {
+        "traffic": ("TRAFFIC VIEW", ("See the", "lane ahead."), ("Nearby vehicles", "and the planned path")),
+        "drive": ("CITY VIEW", ("Follow", "every turn."), ("Named streets and", "a rotating 3D camera")),
+        "view": ("ROUTE VIEW", ("See the", "whole trip."), ("Remaining distance", "and estimated arrival")),
+    }[kind]
+    text(draw, (82,341), label, 24, RED if light else "#ff7a86", True)
+    ink = INK if light else "#f6f7fa"
+    muted = MUTED if light else "#c2cbdb"
+    for index,line in enumerate(headline):
+        text(draw, (78,405+79*index), line, 78, ink, True)
+    for index,line in enumerate(description):
+        text(draw, (83,617+40*index), line, 31, muted)
+    return image
 
 
-def timestamp(seconds):
-    millis = round(seconds * 1000)
-    return f"{millis//3600000:02d}:{millis//60000%60:02d}:{millis//1000%60:02d},{millis%1000:03d}"
+def close():
+    image = Image.new("RGB", SIZE, STUDIO)
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0,0,1920,5),fill=RED)
+    draw.rectangle((932,320,988,328),fill=RED)
+    text(draw, (960,397), "BoroughSignal", 112, INK, True, centered=True)
+    text(draw, (960,543), "3D fleet navigation", 43, MUTED, centered=True)
+    draw.rounded_rectangle((747,644,1173,724),radius=8,fill="#222733")
+    text(draw, (960,670), "zubairhussain.xyz", 33, STUDIO, True, centered=True)
+    return image
 
 
-def frame(shot, progress, assets, base):
-    canvas = base.copy()
-    draw = ImageDraw.Draw(canvas)
-    if shot.mode in ("drive", "guidance", "overview"):
-        # Actual browser footage fills the frame. Keep the caption below the dashboard.
-        if shot.mode == "overview":
-            still = assets["overview"]
-        else:
-            frames = assets["replay"]
-            cut = max(12, len(frames)*2//5)
-            start, stop = (0,cut) if shot.mode == "drive" else (cut,len(frames))
-            still = frames[min(stop-1, start+int(progress*(stop-start)))]
-        canvas.paste(still.resize(SIZE, Image.Resampling.LANCZOS), (0,0))
-        draw.rounded_rectangle((49, 648, 1231, 701), radius=11, fill="#192238", outline=EDGE, width=1)
-        draw.text((66, 658), shot.feature, font=font(11,"mono"), fill=MINT)
-        draw.text((66, 672), shot.title[0], font=font(20), fill=WHITE)
-        draw.rounded_rectangle((1046, 675, 1206, 678), radius=2, fill=EDGE)
-        draw.rounded_rectangle((1046, 675, 1046+round(160*progress), 678), radius=1, fill=MINT)
-        return canvas
-
-    draw.rounded_rectangle((52, 44, 87, 79), radius=8, fill=MINT)
-    for x,y,h in [(62,58,10),(68,54,16),(74,60,8)]:
-        draw.line((x,y+h,x+4,y), fill=INK, width=3)
-    draw.text((100, 50), "BoroughSignal", font=font(22), fill=WHITE)
-    draw.text((53, 146), shot.feature, font=font(13,"mono"), fill=MINT)
-    for i, line in enumerate(shot.title):
-        draw.text((52, 170+i*64), line, font=font(55), fill=WHITE if not i else MINT)
-
-    if shot.mode == "outro":
-        framed(canvas, assets["closeup"], (609, 153, 618, 382))
-        draw.rounded_rectangle((54,358,544,428), radius=10, fill=MINT)
-        draw.text((72,376), "zubairhussain.xyz", font=font(30), fill=INK)
-        draw.text((54,454), "Fleet dashboards and delivery ETA prototypes", font=font(18,"regular"), fill=MUTED)
-    else:
-        items = (("136,825", "NYC road parts"), ("6,000", "Simulated trips"), ("240,000", "GPS-like observations"))
-        for i, (value,label) in enumerate(items):
-            x = 53 + i*393
-            draw.rounded_rectangle((x,351,x+375,534), radius=14, fill="#202a3f", outline=EDGE, width=2)
-            draw.text((x+23,380), value, font=font(54), fill=MINT)
-            draw.text((x+24,468), label, font=font(20,"regular"), fill=WHITE)
-        draw.text((53,566), "Road geometry from NYC Open Data", font=font(17,"mono"), fill=MUTED)
-    draw.rectangle((53,671,1227,672), fill=EDGE)
-    draw.rectangle((53,671,53+round(1174*progress),673), fill=MINT)
-    return canvas
+def timestamp(frame):
+    ms = (frame * 1000 + FPS // 2) // FPS
+    return f"{ms//3600000:02d}:{ms//60000%60:02d}:{ms//1000%60:02d},{ms%1000:03d}"
 
 
 def render(captures, output, captions):
-    base = background()
-    screenshots = sorted(captures.glob("replay-*.jpg"))
-    if len(screenshots) < 10:
-        raise ValueError("Capture the Three.js replay before rendering")
-    with tempfile.TemporaryDirectory() as folder:
-        work = Path(folder)
-        replay = [Image.open(file).convert("RGB") for file in screenshots]
-        closeup = replay[len(replay)//7].crop((59,198,1060,716))
-        assets = {"closeup":closeup, "overview":Image.open(captures/"route-view.png").convert("RGB"),
-                  "replay":replay}
-        parts, cues, elapsed = [], [], 0.0
-        for index, shot in enumerate(SHOTS):
-            text_path = work / f"voice-{index}.txt"
-            audio_path = work / f"voice-{index}.wav"
-            text_path.write_text(shot.voice)
-            call("ffmpeg","-loglevel","error","-y","-f","lavfi","-i",f"flite=textfile={text_path}:voice=slt",
-                 "-ar","48000",str(audio_path))
-            with wave.open(str(audio_path),"rb") as voice:
-                speech_duration = voice.getnframes()/voice.getframerate()
-            count = round((speech_duration+.85)*FPS)
-            seconds = count/FPS
-            part = work / f"part-{index}.mp4"
-            encoder = subprocess.Popen(["ffmpeg","-loglevel","error","-y","-f","rawvideo","-pix_fmt","rgb24",
-                                        "-s","1280x720","-r",str(FPS),"-i","-","-i",str(audio_path),
-                                        "-af","adelay=250:all=1,apad","-t",str(seconds),"-c:v","libx264",
-                                        "-threads","2","-preset","fast","-crf","18","-pix_fmt","yuv420p",
-                                        "-c:a","aac","-b:a","128k",str(part)],stdin=subprocess.PIPE)
-            for position in range(count):
-                image = frame(shot,position/max(1,count-1),assets,base)
-                encoder.stdin.write(image.tobytes())
-            encoder.stdin.close()
-            if encoder.wait():
-                raise RuntimeError("Video encoder failed")
-            parts.append(f"file '{part}'")
-            subtitle = "\n".join(wrap(shot.voice, 59))
-            cues.append(f"{index+1}\n{timestamp(elapsed+.25)} --> {timestamp(elapsed+.25+speech_duration)}\n{subtitle}\n")
-            elapsed += seconds
-        index_file = work / "segments.txt"
-        index_file.write_text("\n".join(parts)+"\n")
-        captions.write_text("\n".join(cues))
-        call("ffmpeg","-loglevel","error","-y","-f","concat","-safe","0","-i",str(index_file),"-i",str(captions),
-             "-c:v","copy","-c:a","copy","-c:s","mov_text","-metadata:s:s:0","language=eng","-movflags","+faststart",str(output))
+    paths = {name: sorted(captures.glob(f"{name}-*.jpg")) for name in ("traffic","drive","view")}
+    if any(len(items) < 2 for items in paths.values()):
+        raise ValueError("Capture each camera with tests/browser.py --capture before rendering.")
+
+    commands = [
+        "ffmpeg","-hide_banner","-loglevel","error","-y","-f","rawvideo","-pix_fmt","rgb24",
+        "-s","1920x1080","-r",str(FPS),"-i","-","-an","-c:v","libx264","-threads","4",
+        "-preset","fast","-crf","21","-pix_fmt","yuv420p","-movflags","+faststart",str(output),
+    ]
+    subtitles = []
+    elapsed = 0
+    with subprocess.Popen(commands, stdin=subprocess.PIPE) as encoder:
+        for number,(kind,count,caption) in enumerate(SHOTS,1):
+            if kind == "end":
+                frames = [None]
+            elif kind == "traffic-hero":
+                frames = paths["traffic"][:32]
+            elif kind == "traffic":
+                frames = paths["traffic"][32:]
+            else:
+                frames = paths[kind]
+            last = -1
+            for frame in range(count):
+                sample = frame * (len(frames)-1) // (count-1)
+                if sample != last:
+                    if kind == "end":
+                        image = close()
+                    elif kind == "traffic-hero":
+                        image = intro(frames[sample])
+                    else:
+                        image = feature(frames[sample], kind)
+                    encoded = image.tobytes()
+                    last = sample
+                encoder.stdin.write(encoded)
+            subtitles.append(f"{number}\n{timestamp(elapsed)} --> {timestamp(elapsed+count)}\n{caption}\n")
+            elapsed += count
+        encoder.stdin.close()
+        if encoder.wait():
+            raise RuntimeError("Video encoding failed")
+    captions.write_text("\n".join(subtitles))
 
 
 if __name__ == "__main__":

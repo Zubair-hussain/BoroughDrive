@@ -21,6 +21,7 @@ def stage(root, archive, output):
     if output.exists():
         raise FileExistsError(f"Choose an unused output directory: {output}")
     required = {
+        "LICENSE", "LICENSE-DATA.md", "LICENSE-CC-BY-4.0.txt",
         "kaggle/BoroughSignal-Kaggle.ipynb",
         "kaggle/DATA-CARD.md",
         "huggingface/dataset/README.md",
@@ -80,6 +81,12 @@ def stage(root, archive, output):
             stem = file.stem.removeprefix("part-")
             folders["Kaggle/Dataset"][f"{kind}-{stem}.parquet"] = file
             folders["HuggingFace/Dataset"][f"data/{kind}/{file.name}"] = file
+    # Every separately distributed upload keeps the ownership and source terms.
+    for folder in ("Kaggle/Dataset", "HuggingFace/Dataset", "HuggingFace/Model", "Portfolio"):
+        folders[folder].update({name: root / name for name in (
+            "LICENSE", "LICENSE-DATA.md", "LICENSE-CC-BY-4.0.txt",
+        )})
+        folders[folder]["web/vendor/LICENSE"] = root / "web/vendor/LICENSE"
     for folder, files in folders.items():
         for destination, source in files.items():
             copy(source, output / folder / destination)

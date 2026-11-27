@@ -1,5 +1,6 @@
 """Stage both Hub repositories with the executed notebook, results and artwork."""
 import argparse
+import json
 from pathlib import Path
 import shutil
 
@@ -8,6 +9,15 @@ def prepare(root, notebook, reports, output):
     root, notebook, reports, output = map(lambda path: Path(path).resolve(), (root, notebook, reports, output))
     if output.exists():
         raise FileExistsError(f"Choose an unused staging directory: {output}")
+    measured = json.loads((reports/"benchmarks.json").read_text(encoding="utf-8"))
+    if measured.get("status") != "passed" or not measured.get("benchmarks"):
+        raise ValueError("Publish only a completed benchmark report with measured results.")
+    content = json.loads(notebook.read_text(encoding="utf-8"))
+    code = [cell for cell in content["cells"] if cell["cell_type"] == "code"]
+    if not code or any(cell.get("execution_count") is None for cell in code):
+        raise ValueError("Execute every notebook code cell before publishing.")
+    if any(item.get("output_type") == "error" for cell in code for item in cell.get("outputs", [])):
+        raise ValueError("Do not publish notebook outputs containing execution errors.")
     shared = {name:root/name for name in ["LICENSE", "LICENSE-DATA.md", "LICENSE-CC-BY-4.0.txt", "web/vendor/LICENSE"]}
     shared.update({
         "assets/tesla-thumbnail.png":root/"media/BoroughDrive-Thumbnail.png",

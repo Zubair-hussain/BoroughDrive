@@ -5,3 +5,7 @@ __pycache__/
 node_modules/
 tracker/target/
 work/
+_site/
+public/
+*.git.bundle
+assets-checksums.json

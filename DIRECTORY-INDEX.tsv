@@ -1,0 +1,20 @@
+Directory	Guide	Commit	Files in subtree	Description
+.	README.md	c2702793c162	78	Project guide, offline demo, file and directory indexes, and Python dependencies.
+data	data/DIR.md	4afb936996fd	14	Release geometry and original synthetic fleet data.
+data/geometry	data/geometry/DIR.md	c36d36d19950	5	Normalized city centerlines, demo subsets, simulator routes and source checksums.
+data/sample	data/sample/DIR.md	025a7e796cd2	8	The shipped preview contains 6,000 trips and 240,000 telemetry observations.
+data/sample/telemetry	data/sample/telemetry/DIR.md	6f8cfdc93f65	3	Two Parquet files of 120,000 position observations each.
+data/sample/trips	data/sample/trips/DIR.md	f5958e1c25b5	3	Two Parquet files of 3,000 trip summaries each.
+docs	docs/DIR.md	f3ecfe9b1fd5	8	Field dictionary, article, verification, publishing instructions and copy for public listings.
+huggingface	huggingface/DIR.md	384ed0aae8c0	6	Templates and helpers for separate dataset and model repositories.
+huggingface/dataset	huggingface/dataset/DIR.md	5767aed31f59	2	Metadata, Parquet configurations, loading example and source notes.
+huggingface/model	huggingface/model/DIR.md	6b2edff238c0	3	Model card and standard-library inference script.
+kaggle	kaggle/DIR.md	280911ca9d8c	4	Reproducible notebook, notebook generator, and copy for the dataset listing.
+media	media/DIR.md	a36e38884649	5	The 25-second silent 1080p replay video, descriptive captions and cover.
+model	model/DIR.md	0a06118e1bee	4	Portable decision trees, test metrics and an exported parity fixture.
+pipeline	pipeline/DIR.md	1a1f9d60e675	9	Python tooling for geometry, simulation, training, validation, demo builds and publishing.
+tests	tests/DIR.md	5cb659750687	5	Browser, notebook, route and tracker tests.
+tracker	tracker/DIR.md	6806253875fa	4	Rust crate and the server implementation.
+tracker/src	tracker/src/DIR.md	9389eae70541	2	API, replay timing, HTTP events, portable model inference and embedded tests.
+web	web/DIR.md	010f7b8ab68f	13	Dashboard, trip state, replay geometry, camera modes and pinned viewer dependencies.
+web/vendor	web/vendor/DIR.md	5e830f723a08	4	Pinned Three.js modules and the upstream MIT license.

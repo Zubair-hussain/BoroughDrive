@@ -12,6 +12,9 @@ tags:
 ---
 # BoroughDrive — NYC Fleet ETA Regression
 
+[Dataset](https://huggingface.co/datasets/zubairH123/boroughdrive-nyc-fleet-gps-eta) | [ETA model](https://huggingface.co/zubairH123/boroughdrive-nyc-eta) | [Live demo](https://zubair-hussain.github.io/BoroughDrive/) | [Video](https://zubair-hussain.github.io/BoroughDrive/watch.html)
+
+
 The trained gradient-boosted tree model predicts elapsed trip seconds from seven predeparture features. The model was trained with scikit-learn. The portable JSON artifact includes split thresholds, leaves, feature order and intercept. It is designed for BoroughSignal's Rust tracker and can be evaluated with the included Python inference function.
 
 | Temporally held-out simulation | MAE | RMSE | P90 absolute error |

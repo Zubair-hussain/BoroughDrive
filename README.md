@@ -4,7 +4,7 @@ BoroughSignal is a New York City fleet-tracking portfolio demo. It includes city
 
 ## Try the sample
 
-Open `BoroughSignal-Demo.html` from the release in a modern local browser. Select a borough and route, then start the replay. **Drive view** is the street-level chase camera. **Route view** shows the full route from overhead. The selected vehicle, next turn, remaining distance and estimated time update together. The Three.js modules and route data are embedded. Open this repository's `web/` folder through a static HTTP server for the editable browser version.
+Open `BoroughSignal-Demo.html` from the release in a modern local browser. Select a borough and route, then start the replay. **Traffic** is the default and shows the active lane and nearby simulated vehicles. **City** uses the street-level chase camera with buildings. **Route** shows the full trip from overhead. The selected vehicle, next turn, remaining distance and estimated time update together across all three views. The 25-second explainer uses recorded app footage and on-screen titles. The Three.js modules and route data are embedded. Open this repository's `web/` folder through a static HTTP server for the editable browser version.
 
 ```bash
 python -m http.server 8787 --directory web

@@ -1,36 +1,41 @@
-# Publish BoroughSignal on Kaggle and Hugging Face
+# Publishing BoroughSignal
 
-## Kaggle sample and GPU notebook
+## Prepare the upload folders
 
-1. Sign in to [Kaggle](https://www.kaggle.com/). Create a new dataset with the included `BoroughSignal-Project.zip`. Use the title **NYC Fleet GPS and ETA Dataset BoroughSignal** and the summary from `docs/SEO.md`. The data dictionary and file index describe what each file contains.
-2. Create a notebook by importing `kaggle/BoroughSignal-Kaggle.ipynb`. Add the published dataset as input. Select a GPU accelerator. If you need Kaggle to fail the run when it cannot use CUDA, add `os.environ["BOROUGHSIGNAL_REQUIRE_CUDA"] = "1"` at the top of the setup cell after the imports. To run the Rust checks, enable internet or attach a Cargo cache and set `BOROUGHSIGNAL_RUN_RUST=1`.
-3. Run all cells, check the final `verification.json` and save a version. Only quote CPU/CUDA timings after the notebook confirms the fitted booster ran on CUDA.
-4. Publish the sample and notebook using your chosen visibility. Update the article and dataset URLs with the final published links.
+Keep the downloaded ZIP accessible while working in its extracted project folder. Run:
 
-The archive, file checksum list and notebook were tested locally. A signed-in Kaggle session is required to create a notebook run and verify the available accelerator.
+```bash
+python -m pipeline.stage_publishing --archive /path/to/BoroughSignal-Project.zip --out ./work/publish
+```
+
+The command creates a fresh staging folder. It copies local assets and preserves the Parquet shard bytes. It never signs in or publishes.
+
+## Kaggle dataset and notebook
+
+1. Create a dataset from the files in `work/publish/Kaggle/Dataset/`. Keep the exact name `BoroughSignal-Project.zip` for the notebook and upload the four directly discoverable Parquet shards. The direct shards contain the same sample rows as the archive. Use either set for analysis to avoid double counting.
+2. Use the title **NYC Synthetic Fleet GPS and ETA Dataset** and paste `Kaggle/Listing/DATA-CARD.md` into the listing. Use its subtitle, source attribution and relevant tags available in the picker. Select reuse terms for the original material. Preserve NYC Open Data attribution and the upstream Three.js MIT notice in the archive.
+3. Import `Kaggle/Notebook/BoroughSignal-Kaggle.ipynb` and attach the dataset as input. Run the CPU cells. Read `verification.json` before quoting results. For an optional GPU comparison, choose a compatible NVIDIA accelerator and XGBoost runtime. Set `BOROUGHSIGNAL_REQUIRE_CUDA=1` when you want a missing CUDA run to fail verification. Rust checks require a Cargo toolchain and the project dependencies.
+4. Link the published notebook from the dataset description. In the notebook intro, link back to the dataset, model card and portfolio case study after their URLs are live.
+
+The release and CPU notebook were verified locally. A hosted Kaggle run and CUDA results are pending. [Kaggle datasets documentation](https://www.kaggle.com/docs/datasets) · [Kaggle notebooks documentation](https://www.kaggle.com/docs/notebooks)
 
 ## Hugging Face dataset and model
 
-Create a dataset repository named `boroughsignal-nyc-fleet-gps-eta` and a model repository named `boroughsignal-nyc-eta`. Upload the following layout, with each card stored at `README.md` in its destination.
+Create a dataset with the slug `boroughsignal-nyc-fleet-gps-eta` and a model repository with the slug `boroughsignal-nyc-eta`. Upload the contents of the two staged folders to their corresponding repositories.
 
-| Destination | From this project |
+| Staged folder | Contents |
 |---|---|
-| Dataset README.md | `huggingface/dataset/README.md` |
-| Dataset data/trips/ | `data/sample/trips/` |
-| Dataset data/telemetry/ | `data/sample/telemetry/` |
-| Dataset data/dataset-manifest.json | `data/sample/dataset-manifest.json` |
-| Dataset geometry/ | `data/geometry/` |
-| Dataset DATA-DICTIONARY.md | `docs/DATA-DICTIONARY.md` |
-| Model README.md | `huggingface/model/README.md` |
-| Model inference.py | `huggingface/model/inference.py` |
-| Model JSON files | `model/*.json` |
+| `HuggingFace/Dataset/` | Dataset card at root `README.md`, data dictionary, original Parquet paths, manifest and NYC geometry |
+| `HuggingFace/Model/` | Model card at root `README.md`, portable model JSON, evaluation, parity fixtures and inference script |
 
-Choose reuse terms for the new synthetic records and model and update the cards. Keep the NYC Open Data attribution next to the geometry. Hugging Face provides resumable large-folder upload through `hf upload-large-folder`. Upload the Parquet files directly with their folder hierarchy to enable dataset browsing.
+The dataset card configures separate `trips` and `telemetry` views, each with a physical `sample` split. The trip table's `split` column identifies chronological train, validation and test membership. Confirm both configs load in the dataset viewer after upload. Replace `YOUR_NAMESPACE` in the examples and link the two cards to one another. On the model page, run the provided Python inference command from the staged folder and keep the simulation evaluation context next to its results.
 
-- [Kaggle notebook documentation](https://www.kaggle.com/docs/notebooks)
-- [Kaggle dataset documentation](https://www.kaggle.com/docs/datasets)
-- [Hugging Face upload documentation](https://huggingface.co/docs/huggingface_hub/guides/upload)
+Choose reuse terms for the new synthetic records and model before making the release public. The cards flag that choice as publisher-specified and retain the street data attribution. [Hugging Face dataset cards](https://huggingface.co/docs/hub/datasets-cards) · [Hugging Face manual dataset configuration](https://huggingface.co/docs/hub/datasets-manual-configuration) · [Hugging Face model cards](https://huggingface.co/docs/hub/model-cards)
+
+## Portfolio
+
+Use `docs/PORTFOLIO.md` for the project copy, title, search description, image alt text and contact CTA. The staged `Portfolio/` folder includes the HTML demo, cover, silent MP4, and VTT captions for the project page. Test the actual demo and video links after deploying. Link the project from the main portfolio so visitors can reach it.
 
 ## Full-size edition
 
-Run the byte-target build from the project README on a host with sufficient disk capacity. The final manifest is the size to report. Attach the verified build as a separate Kaggle input and set the notebook variable `BOROUGHSIGNAL_DATA` to its folder. Keep the preview and its reported metrics accessible separately. For Hugging Face, use a new dataset revision or a clearly documented release configuration and preserve the original sample.
+Run the byte-target build from the project README on a host with sufficient disk capacity. Report the actual bytes and rows from the resulting manifest. Attach the verified full build as a separate Kaggle input and point `BOROUGHSIGNAL_DATA` at it. Keep the preview and its metrics separately accessible on both platforms.

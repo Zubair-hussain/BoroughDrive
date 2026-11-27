@@ -43,7 +43,10 @@ def run(capture=None, standalone=None):
         page.wait_for_function("document.querySelector('#renderer').textContent === 'Three.js'")
         assert page.locator("#borough option").count() == 5
         assert page.locator("#route option").count() == 5
-        assert page.locator("#drive").get_attribute("aria-pressed") == "true"
+        assert page.locator("#traffic").get_attribute("aria-pressed") == "true"
+        assert page.locator(".map-panel").get_attribute("data-view") == "traffic"
+        assert page.locator("#traffic-count").is_visible()
+        assert page.locator("#traffic-count").inner_text().endswith(" nearby")
         assert page.locator("#eta").inner_text() != "—"
         assert page.locator("#maneuver").inner_text() == "Turn right"
         assert page.locator("#street").inner_text() == "E 30 St"
@@ -51,15 +54,15 @@ def run(capture=None, standalone=None):
         if capture:
             page.clock.install()
             page.clock.pause_at(page.evaluate("Date.now()") + 300)
-            page.screenshot(path=capture / "manhattan.png")
+            page.locator(".map-panel").screenshot(path=capture / "cover.png")
             page.locator("#start").click()
-            for index in range(96):
-                page.clock.run_for(103)
-                page.screenshot(path=capture / f"replay-{index:03}.jpg", quality=91)
-            page.locator("#view").click()
-            page.screenshot(path=capture / "route-view.png")
-            page.locator("#drive").click()
-            page.clock.run_for(9000)
+            for mode, frames in (("traffic",108),("drive",64),("view",45)):
+                page.locator(f"#{mode}").click()
+                for index in range(frames):
+                    page.clock.run_for(69)
+                    page.screenshot(path=capture / f"{mode}-{index:03}.jpg", quality=92)
+            page.locator("#traffic").click()
+            page.clock.run_for(4200)
         else:
             page.select_option("#speed", "4")
             page.locator("#start").click()
@@ -78,8 +81,13 @@ def run(capture=None, standalone=None):
         assert page.locator("#view").get_attribute("aria-pressed") == "true"
         if capture:
             page.screenshot(path=capture / "brooklyn.png")
+        assert not page.locator("#traffic-count").is_visible()
         page.locator("#drive").click()
+        assert page.locator(".map-panel").get_attribute("data-view") == "city"
+        assert not page.locator("#traffic-count").is_visible()
+        page.locator("#traffic").click()
         assert page.locator("#view").get_attribute("aria-pressed") == "false"
+        assert page.locator("#traffic-count").is_visible()
 
         mobile = browser.new_page(viewport={"width":390,"height":844}, reduced_motion="reduce", is_mobile=True,
                                   device_scale_factor=1, has_touch=True)
@@ -109,7 +117,7 @@ def run(capture=None, standalone=None):
         fallback.wait_for_function("document.querySelector('#percent').textContent === '100%'")
         assert not errors, errors
         browser.close()
-    print("Chromium passed drive and route cameras, named turn guidance, ETA countdown, replay, mobile layout and Canvas fallback.")
+    print("Chromium passed traffic, city and route cameras, turn guidance, replay, mobile layout and Canvas fallback.")
 
 
 if __name__ == "__main__":

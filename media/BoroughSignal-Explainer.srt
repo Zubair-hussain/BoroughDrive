@@ -1,0 +1,23 @@
+1
+00:00:00,250 --> 00:00:06,020
+A vehicle dot tells you where it is. Borough Signal shows where it is going, and when it could arrive.
+
+2
+00:00:06,875 --> 00:00:12,740
+Choose a New York borough and route. Start the replay, then follow the vehicle as it moves through the city.
+
+3
+00:00:13,583 --> 00:00:22,873
+New York City open data provides the street geometry. Borough Signal adds six thousand synthetic trips and two hundred forty thousand GPS observations.
+
+4
+00:00:23,708 --> 00:00:31,043
+Rust serves the position stream. Three J S draws the scene. A fitted model estimates the travel time before the trip starts.
+
+5
+00:00:31,875 --> 00:00:40,115
+On held-out simulated trips, average error fell from nearly twenty nine seconds to under fifteen. The release includes the notebook and model.
+
+6
+00:00:40,958 --> 00:00:47,608
+Try the Borough Signal demo. Need a tracking dashboard or an arrival time prototype for your fleet? Work with Zubair.

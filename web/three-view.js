@@ -1,116 +1,378 @@
-import {buildings} from "./scene.js";
+import {buildings, cumulative, distance, headingAt, positionAt, routeTurns} from "./scene.js";
+
+const HALF_ROAD = .094;
+const DRIVE_LANE = .019;
+const STREET_STEP = .046;
+
+function ribbon(line, width, y, out) {
+  if (line.length < 2) return;
+  const edges = line.map(([x, z], i) => {
+    const a = line[Math.max(0, i - 1)];
+    const b = line[Math.min(line.length - 1, i + 1)];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const dx = (b[1] - a[1]) * width / length;
+    const dz = (a[0] - b[0]) * width / length;
+    return [[x + dx, y, z + dz], [x - dx, y, z - dz]];
+  });
+  for (let i = 1; i < edges.length; i++) {
+    const [[a, b], [c, d]] = [edges[i - 1], edges[i]];
+    out.push(...a, ...b, ...c, ...c, ...b, ...d);
+  }
+}
+
+function pointAlong(line, steps, along, offset = 0) {
+  const progress = along / steps.at(-1);
+  const [x, z] = positionAt(line, steps, progress);
+  if (!offset) return [x, z];
+  const [dx, dz] = headingAt(line, steps, progress, .024);
+  return [x - dz * offset, z + dx * offset];
+}
+
+function facadeTexture(THREE) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 96;
+  const ctx = canvas.getContext("2d");
+  const background = ctx.createLinearGradient(0, 0, 64, 96);
+  background.addColorStop(0, "#53617c");
+  background.addColorStop(1, "#303c54");
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, 64, 96);
+  for (let y = 9; y < 91; y += 13) {
+    ctx.fillStyle = "#253147";
+    ctx.fillRect(0, y + 8, 64, 2);
+    for (let x = 7; x < 59; x += 13) {
+      const type = (x * 19 + y * 17) % 13;
+      ctx.fillStyle = type < 4 ? "#d9b58a" : type < 8 ? "#8fadc2" : "#33445f";
+      ctx.fillRect(x, y, 7, 7);
+      ctx.fillStyle = "#28364d";
+      ctx.fillRect(x + 3, y, 1, 7);
+    }
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+function backdropTexture(THREE) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 4;
+  canvas.height = 256;
+  const context = canvas.getContext("2d");
+  const gradient = context.createLinearGradient(0, 0, 0, 256);
+  gradient.addColorStop(0, "#212b45");
+  gradient.addColorStop(.31, "#425675");
+  gradient.addColorStop(.63, "#8293ae");
+  gradient.addColorStop(1, "#8293ae");
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 4, 256);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+function vehicle(THREE, color, van = false) {
+  const group = new THREE.Group();
+  const paint = new THREE.MeshStandardMaterial({color, metalness:.12, roughness:.51});
+  const window = new THREE.MeshStandardMaterial({color:0x213b58, metalness:.28, roughness:.28});
+  const trim = new THREE.MeshBasicMaterial({color:0x182130});
+  const rear = new THREE.MeshBasicMaterial({color:0xff7680});
+  const headlamp = new THREE.MeshBasicMaterial({color:0xe0f7ff});
+
+  function part(w, h, l, x, y, z, material) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, l), material);
+    mesh.position.set(x, y, z);
+    group.add(mesh);
+    return mesh;
+  }
+
+  part(.030, .012, .055, 0, .012, 0, paint);
+  part(.031, .004, .057, 0, .007, 0, trim);
+  if (van) {
+    part(.029, .027, .033, 0, .027, -.009, paint);
+    part(.024, .010, .015, 0, .021, .017, window);
+  } else {
+    const cab = part(.024, .013, .028, 0, .023, -.003, window);
+    const points = cab.geometry.attributes.position;
+    for (let i = 0; i < points.count; i++) {
+      if (points.getY(i) > 0) {
+        points.setX(i, points.getX(i) * .84);
+        points.setZ(i, points.getZ(i) * .70);
+      }
+    }
+    cab.geometry.computeVertexNormals();
+    part(.0205, .002, .020, 0, .030, -.003, paint);
+  }
+  for (const side of [-1, 1]) {
+    part(.007, .0035, .001, side * .009, .015, -.028, rear);
+    part(.007, .003, .001, side * .009, .015, .028, headlamp);
+    for (const axle of [-.017, .017]) {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.0065, .0065, .005, 10), trim);
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.set(side*.014, .0068, axle);
+      group.add(wheel);
+    }
+  }
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(.04, 16),
+    new THREE.MeshBasicMaterial({color:0x151d27, transparent:true, opacity:.41, depthWrite:false}));
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.scale.set(.55, 1, 1);
+  shadow.position.y = .0055;
+  group.add(shadow);
+  return group;
+}
+
+function distanceToEdge(p, a, b) {
+  const dx = b[0] - a[0], dz = b[1] - a[1];
+  const square = dx*dx + dz*dz;
+  if (!square) return distance(p, a);
+  const t = Math.min(1, Math.max(0, ((p[0]-a[0])*dx + (p[1]-a[1])*dz)/square));
+  return Math.hypot(p[0]-a[0]-t*dx, p[1]-a[1]-t*dz);
+}
 
 export function createThree(host, THREE) {
-  const renderer = new THREE.WebGLRenderer({antialias:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.setClearColor(0x102631);
-  host.replaceChildren(renderer.domElement);
+  const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:"high-performance"});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x102631, 30, 92);
-  const camera = new THREE.PerspectiveCamera(43, 1, .1, 150);
-  camera.position.set(13, 20, 29);
-  camera.lookAt(0, 0, 0);
+  const sky = backdropTexture(THREE);
+  const facade = facadeTexture(THREE);
+  scene.background = sky;
+  scene.fog = new THREE.Fog(0x8192ac, .47, 5.9);
+  const camera = new THREE.PerspectiveCamera(53, 1, .007, 150);
   const city = new THREE.Group();
-  scene.add(city);
-  const grid = new THREE.GridHelper(72, 36, 0x365362, 0x223d49);
-  scene.add(grid);
-  scene.add(new THREE.HemisphereLight(0xd1e8e7, 0x122630, 2.5));
-  const sun = new THREE.DirectionalLight(0xb9ffe7, 2.3);
-  sun.position.set(5, 10, -10);
+  const streetscape = new THREE.Group();
+  city.add(streetscape);
+  scene.add(city, new THREE.HemisphereLight(0xdce7ff, 0x393e57, 2.15));
+  const sun = new THREE.DirectionalLight(0xffe5d5, 1.65);
+  sun.position.set(-7, 12, 9);
   scene.add(sun);
 
-  function resize() {
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(144,144),new THREE.MeshBasicMaterial({color:0x303548}));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -.006;
+  scene.add(ground);
+
+  function render() { renderer.render(scene, camera); }
+
+  const observer = new ResizeObserver(() => {
     const {width, height} = host.getBoundingClientRect();
     camera.aspect = width / Math.max(1, height);
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
+    if (lastPoint) update(lastPoint, lastProgress);
+    else render();
+  });
+  observer.observe(host);
+
+  function surface(values, color, parent = city, opacity = 1) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(values, 3));
+    const material = new THREE.MeshBasicMaterial({color, side:THREE.DoubleSide,
+      transparent:opacity < 1, opacity, depthWrite:opacity === 1});
+    const mesh = new THREE.Mesh(geometry, material);
+    parent.add(mesh);
+    return mesh;
+  }
+
+  function release(group) {
+    const geometries = new Set();
+    const materials = new Set();
+    group.traverse(item => {
+      if (item.geometry) geometries.add(item.geometry);
+      if (item.material) materials.add(item.material);
+    });
+    geometries.forEach(item => item.dispose());
+    materials.forEach(item => item.dispose());
+  }
+
+  function boxes(geometry, material, placements, parent, colors = null) {
+    const instances = new THREE.InstancedMesh(geometry, material, placements.length);
+    const item = new THREE.Object3D();
+    placements.forEach(([x,y,z,w,h,d,angle], index) => {
+      item.position.set(x,y,z);
+      item.scale.set(w,h,d);
+      item.rotation.y = angle;
+      item.updateMatrix();
+      instances.setMatrixAt(index, item.matrix);
+      if (colors) instances.setColorAt(index, new THREE.Color(colors[index % colors.length]));
+    });
+    parent.add(instances);
+  }
+
+  let line, steps, total, center, extent, ego, fleet, painted, routeMap, targetPin;
+  let follow = true, lastPoint, lastProgress;
+  const colors = [0x94b3cc,0xa194c0,0xc5b8a0,0x7c9aab,0x8f9eb5];
+
+  function streetScene(network, route) {
+    const small = [], large = [];
+    for (const road of network) ribbon(road.line, road.arterial ? .052 : .026, .0005, road.arterial ? large : small);
+    surface(small, 0x41495b);
+    surface(large, 0x596579);
+
+    const lay = offset => line.map((p,i) => pointAlong(line, steps, steps[i], offset));
+    const shoulders = [], asphalt = [], edges = [], lanes = [], crosswalks = [], paint = [], shouldersHighlight = [];
+    ribbon(line, .116, .0012, shoulders);
+    ribbon(line, HALF_ROAD, .002, asphalt);
+    for (const side of [-1,1]) {
+      ribbon(lay(side * .097), .0045, .003, edges);
+      ribbon(lay(side * .079), .00135, .004, shouldersHighlight);
+    }
+    for (let at = .02; at < total; at += .060) {
+      const end = Math.min(total, at + .027);
+      for (const lane of [-.040, 0, .040]) {
+        ribbon([pointAlong(line,steps,at,lane),pointAlong(line,steps,end,lane)], .0011, .0042, lanes);
+      }
+    }
+
+    const turns = routeTurns(route, steps);
+    for (const turn of turns) {
+      for (const side of [-1, 1]) {
+        const at = Math.min(total - .012, Math.max(.014, turn.at + side*.06));
+        for (let lane = -.074; lane <= .075; lane += .014) {
+          ribbon([pointAlong(line,steps,at,lane),pointAlong(line,steps,at + .017,lane)], .0033, .005, crosswalks);
+        }
+      }
+    }
+    const laneCenter = [];
+    for (let at = 0; at < total; at += STREET_STEP) laneCenter.push(pointAlong(line,steps,at,DRIVE_LANE));
+    laneCenter.push(pointAlong(line,steps,total,DRIVE_LANE));
+    ribbon(laneCenter, .0169, .0047, paint);
+
+    surface(shoulders, 0x5b6372, streetscape);
+    surface(asphalt, 0x384555, streetscape);
+    surface(edges, 0x939ba9, streetscape);
+    surface(shouldersHighlight, 0xcbb4a0, streetscape);
+    surface(lanes, 0xb3c5d5, streetscape);
+    surface(crosswalks, 0xb7c6d4, streetscape);
+    painted = surface(paint, 0x73fac1, streetscape, .72);
+    painted.renderOrder = 1;
+
+    const outline = [];
+    ribbon(line, .035, .012, outline);
+    routeMap = surface(outline, 0xa9f7cc);
+    routeMap.material.depthTest = false;
+    routeMap.renderOrder = 3;
+
+    const regional = buildings(network).map(([x,z,w,d,h]) => [x,h/2,z,w*1.3,h,d*1.18,0])
+      .filter(([x,,z]) => line.every((p,i) => !i || distanceToEdge([x,z],line[i-1],p) > .46));
+    if (regional.length) boxes(new THREE.BoxGeometry(1,1,1),
+      new THREE.MeshBasicMaterial({map:facade}),regional,streetscape,colors);
+
+    const frontage = [], poles = [], lampArms = [], lights = [], trees = [];
+    for (let at = .12, index = 0; at < total; at += .255, index++) {
+      const [dx,dz] = headingAt(line, steps, at/total, .036);
+      const yaw = Math.atan2(dx,dz);
+      if (turns.some(turn => Math.abs(at-turn.at)<.14)) continue;
+      for (const side of [-1,1]) {
+        const [x,z] = pointAlong(line,steps,at,side*.229);
+        if (line.some((p,i) => i && distanceToEdge([x,z],line[i-1],p) < .166)) continue;
+        const h = .13 + (index*13 + (side+1)*17) % 29 / 66;
+        frontage.push([x,h/2,z,.175,h,.10 + (index%5)*.022,yaw]);
+        if (index%2 === 0) {
+          const [px,pz] = pointAlong(line,steps,at,side*.111);
+          const [lx,lz] = pointAlong(line,steps,at,side*.092);
+          poles.push([px,.041,pz,.0032,.082,.0032,yaw]);
+          lampArms.push([(px+lx)/2,.081,(pz+lz)/2,.024,.003,.005,yaw]);
+          lights.push([lx,.081,lz,.010,.004,.007,yaw]);
+        } else if (index%4 === 1) {
+          const [tx,tz] = pointAlong(line,steps,at,side*.139);
+          trees.push([tx,.04,tz,.042,.058,.041,yaw]);
+          poles.push([tx,.024,tz,.006,.048,.006,yaw]);
+        }
+      }
+    }
+    if (frontage.length) boxes(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({map:facade}),frontage,streetscape,colors);
+    if (poles.length) boxes(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0x717d8c}),poles,streetscape);
+    if (lampArms.length) boxes(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0x9ea4ab}),lampArms,streetscape);
+    if (lights.length) boxes(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0xffecc5}),lights,streetscape);
+    if (trees.length) boxes(new THREE.IcosahedronGeometry(.7,1),new THREE.MeshStandardMaterial({color:0x516d75}),trees,streetscape);
+  }
+
+  function placeCar(car, at, lane, backwards = false, anchor = null) {
+    const [dx,dz] = headingAt(line, steps, at / total, .045);
+    const [x,z] = anchor ?? positionAt(line, steps, at / total);
+    car.position.set(x-dz*lane, 0, z+dx*lane);
+    car.rotation.y = Math.atan2(dx,dz) + (backwards ? Math.PI : 0);
+  }
+
+  function update(point, progress = 0) {
+    if (!ego) return;
+    lastPoint = point;
+    lastProgress = progress;
+    const along = total * progress;
+    placeCar(ego, along, follow ? DRIVE_LANE : 0, false, point);
+    for (const item of fleet) {
+      const at = along * item.pace + item.lead;
+      item.car.visible = follow && at >= 0 && at <= total && Math.abs(at-along) < 3;
+      if (item.car.visible) placeCar(item.car, at, item.lane, item.pace < 0);
+    }
+    const first = Math.floor(along/STREET_STEP) * 6;
+    painted.geometry.setDrawRange(first, Math.max(0,painted.geometry.attributes.position.count-first));
+    streetscape.visible = follow;
+    routeMap.visible = !follow;
+    targetPin.visible = !follow;
+    if (follow) {
+      const [dx,dz] = headingAt(line, steps, progress, .115);
+      const [x,,z] = ego.position.toArray();
+      camera.position.set(x-dx*.242+dz*.039,.157,z-dz*.242-dx*.039);
+      camera.lookAt(x+dx*.39,.028,z+dz*.39);
+      scene.fog.near = .48;
+      scene.fog.far = 5.9;
+      ego.scale.setScalar(1);
+    } else {
+      const h = Math.max(2.9, extent * Math.max(1.22,1.22/camera.aspect));
+      camera.position.set(center[0],h,center[1]+.002);
+      camera.lookAt(center[0],0,center[1]);
+      scene.fog.near = 35;
+      scene.fog.far = 112;
+      ego.scale.setScalar(Math.max(2.5, h*2));
+    }
     render();
   }
-  const observer = new ResizeObserver(resize);
-  observer.observe(host);
-  resize();
-  function render() { renderer.render(scene, camera); }
 
-  function strip(line, width, elevation) {
-    const positions = [];
-    for (let i = 1; i < line.length; i++) {
-      const [[ax, az], [bx, bz]] = [line[i-1], line[i]];
-      const len = Math.hypot(bx-ax, bz-az);
-      if (!len) continue;
-      const dx = (bz-az) * width / len, dz = (ax-bx) * width / len;
-      positions.push(ax+dx,elevation,az+dz, ax-dx,elevation,az-dz, bx+dx,elevation,bz+dz,
-                     bx+dx,elevation,bz+dz, ax-dx,elevation,az-dz, bx-dx,elevation,bz-dz);
-    }
-    return positions;
-  }
-  function surface(values, color, onTop = false) {
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.Float32BufferAttribute(values, 3));
-    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide,depthTest:!onTop,depthWrite:!onTop}));
-    if (onTop) mesh.renderOrder = 2;
-    city.add(mesh);
-  }
-  function reset() {
-    for (const item of [...city.children]) {
-      item.geometry.dispose();
-      item.material.dispose();
-      city.remove(item);
-    }
-  }
-
-  let marker, follow = false;
   return {
     load(next, route) {
-      reset();
-      const local = [], arterial = [];
-      for (const road of next.roads) {
-        const vertices = strip(road.line, road.arterial ? .065 : .036, .015);
-        (road.arterial ? arterial : local).push(...vertices);
-      }
-      surface(local, 0x446170);
-      surface(arterial, 0x64828b);
-      const blocks = buildings(next.roads);
-      const skyline = new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),
-        new THREE.MeshStandardMaterial({color:0x305361, roughness:.84}), blocks.length);
-      const block = new THREE.Object3D();
-      blocks.forEach(([x,z,w,d,h], index) => {
-        block.position.set(x,h/2,z);
-        block.scale.set(w*2,h,d*2);
-        block.updateMatrix();
-        skyline.setMatrixAt(index,block.matrix);
+      release(city);
+      city.clear();
+      streetscape.clear();
+      city.add(streetscape);
+      line = route.line;
+      steps = cumulative(line);
+      total = steps.at(-1);
+      const xs = line.map(p => p[0]), zs = line.map(p => p[1]);
+      center = [(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...zs)+Math.max(...zs))/2];
+      extent = Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs));
+      streetScene(next.roads, route);
+      targetPin = new THREE.Mesh(new THREE.SphereGeometry(.065,14,10),
+        new THREE.MeshBasicMaterial({color:0xdad2ff,depthTest:false}));
+      targetPin.position.set(line.at(-1)[0], .06, line.at(-1)[1]);
+      targetPin.renderOrder = 4;
+      city.add(targetPin);
+      ego = vehicle(THREE,0x46c7af);
+      city.add(ego);
+      fleet = [
+        [.20,.94,.056,0xd9c8ae,true], [.37,.96,DRIVE_LANE,0xb5c9de,false],
+        [.48,.91,-.023,0xe4dce5,false], [-.12,1.01,.055,0x99a9bf,false],
+        [1.71,1.04,DRIVE_LANE,0x6a7e9e,true], [1.16,-.33,-.055,0xaeabcd,false],
+        [2.44,.98,-.024,0xa8bbc9,false],
+      ].map(([lead,pace,lane,paint,van]) => {
+        const car = vehicle(THREE,paint,van);
+        city.add(car);
+        return {car,lead,pace,lane};
       });
-      city.add(skyline);
-      surface(strip(route.line,.16,.045),0x347e6c,true);
-      surface(strip(route.line,.065,.055),0x99f7c4,true);
-      const pin = new THREE.Mesh(new THREE.SphereGeometry(.18,12,8),new THREE.MeshBasicMaterial({color:0xdcffec,depthTest:false,depthWrite:false}));
-      pin.position.set(route.line.at(-1)[0], .19, route.line.at(-1)[1]);
-      pin.renderOrder = 3;
-      city.add(pin);
-      marker = new THREE.Mesh(new THREE.SphereGeometry(.26,16,10),new THREE.MeshBasicMaterial({color:0xb6ffd5,depthTest:false,depthWrite:false}));
-      marker.renderOrder = 4;
-      city.add(marker);
-      this.update(route.line[0]);
+      update(line[0]);
+      host.replaceChildren(renderer.domElement);
     },
-    update(point) {
-      marker.position.set(point[0], .28, point[1]);
-      if (follow) {
-        camera.position.set(point[0] + 5.5, 7.5, point[1] + 9);
-        camera.lookAt(point[0], 0, point[1]);
-      } else {
-        camera.position.set(13, 20, 29);
-        camera.lookAt(0, 0, 0);
-      }
-      render();
-    },
+    update,
     setFollow(value) { follow = value; },
     dispose() {
       observer.disconnect();
-      reset();
-      grid.geometry.dispose();
-      grid.material.dispose();
+      release(scene);
+      sky.dispose();
+      facade.dispose();
       renderer.dispose();
       renderer.domElement.remove();
-    }
+    },
   };
 }

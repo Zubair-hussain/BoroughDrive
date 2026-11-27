@@ -1,6 +1,11 @@
 ---
 license: cc-by-4.0
 pipeline_tag: tabular-regression
+datasets:
+  - zubairH123/boroughdrive-nyc-fleet-gps-eta
+metrics:
+  - mae
+  - rmse
 tags:
   - eta-prediction
   - fleet-tracking
@@ -11,6 +16,10 @@ tags:
   - gradient-boosting
 ---
 # BoroughDrive — NYC Fleet ETA Regression
+
+![BoroughDrive promotional artwork](assets/tesla-thumbnail.png)
+
+*Supplied promotional artwork with earlier BoroughSignal branding; not a screenshot of the current demo.*
 
 [Dataset](https://huggingface.co/datasets/zubairH123/boroughdrive-nyc-fleet-gps-eta) | [ETA model](https://huggingface.co/zubairH123/boroughdrive-nyc-eta) | [Live demo](https://zubair-hussain.github.io/BoroughDrive/) | [Video](https://zubair-hussain.github.io/BoroughDrive/watch.html)
 
@@ -41,3 +50,28 @@ Input order is distance in meters, number of road parts, departure hour in NYC l
 artifact is CC BY 4.0; `inference.py` uses the included MIT software license.
 See `LICENSE-DATA.md` for scope and the included full Creative Commons text.
 [Source repository](https://github.com/Zubair-hussain/BoroughDrive).
+
+## Executed benchmarks and runnable notebook
+
+[View the executed notebook](notebook.ipynb) | [Run in Colab](https://huggingface.co/zubairH123/boroughdrive-nyc-eta/colab) | [Measured JSON report](benchmarks.json) | [CSV table](benchmark-table.csv)
+
+![Measured benchmark results](benchmark-results.png)
+
+The notebook verifies the sample shards and temporal split, then compares a
+route-median baseline, fresh CPU models and the published portable JSON model.
+Saved outputs include measured MAE, RMSE, P90 error, training and prediction
+times, charts, exact input revisions, hardware and package versions. The
+optional CUDA section is skipped on CPU-only runners. These are synthetic-data
+results, not production accuracy or GPU speedup claims. The Hub renders saved
+outputs; use Colab to start an interactive session.
+
+[![Run benchmarks](https://github.com/Zubair-hussain/BoroughDrive/actions/workflows/publish-huggingface.yml/badge.svg)](https://github.com/Zubair-hussain/BoroughDrive/actions/workflows/publish-huggingface.yml)
+
+## Trusted Publishers
+
+This repository accepts benchmark publications from the BoroughDrive GitHub
+Actions workflow using repository-scoped, short-lived OIDC credentials.
+The publisher is restricted to `Zubair-hussain/BoroughDrive`, `main`, and
+`.github/workflows/publish-huggingface.yml`. This setting authenticates uploads;
+it is not an endorsement or independent benchmark certification.
+[Setup and reproduction instructions](PUBLISHING.md).

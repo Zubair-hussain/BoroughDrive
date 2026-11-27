@@ -1,7 +1,6 @@
 ---
 license: other
 license_name: publisher-specified
-library_name: sklearn
 pipeline_tag: tabular-regression
 tags:
   - eta-prediction
@@ -9,10 +8,12 @@ tags:
   - synthetic-data
   - new-york-city
   - rust
+  - scikit-learn
+  - gradient-boosting
 ---
-# BoroughSignal — NYC Fleet ETA
+# BoroughSignal — NYC Fleet ETA Regression
 
-The trained gradient-boosted tree model predicts elapsed trip seconds from seven predeparture features. The portable JSON artifact includes split thresholds, leaves, feature order and intercept. It loads directly in BoroughSignal's Rust tracker and can be evaluated with the Python inference function.
+The trained gradient-boosted tree model predicts elapsed trip seconds from seven predeparture features. The model was trained with scikit-learn. The portable JSON artifact includes split thresholds, leaves, feature order and intercept. It is designed for BoroughSignal's Rust tracker and can be evaluated with the included Python inference function.
 
 | Temporally held-out simulation | MAE | RMSE | P90 absolute error |
 |---|---:|---:|---:|

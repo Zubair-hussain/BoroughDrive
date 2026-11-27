@@ -5,12 +5,12 @@ File	Commit	Description
 .gitignore	dccefd202570	Ignore build folders, caches and generated release containers.
 .gitlab-ci.yml	434145a0de0d	Publish the same static website with GitLab Pages on the default branch.
 BoroughSignal-Demo.html	a9b8b3e18076	Self-contained BoroughDrive HTML demo with embedded data and Three.js.
-DIRECTORY-INDEX.tsv	0f456611e8fc	Lists all directories, their guide files, single-file Git commits and subtree counts.
+DIRECTORY-INDEX.tsv	f3b5d63f6984	Lists all directories, their guide files, single-file Git commits and subtree counts.
 FILE-INDEX.tsv	SELF	Lists every tracked file and its individual Git commit. Resolve this row with git log for FILE-INDEX.tsv.
 LICENSE	f4bfecace182	MIT license for original software and documentation, credited to the author.
 LICENSE-CC-BY-4.0.txt	74eb1e7fe353	Complete official Creative Commons Attribution 4.0 legal text.
 LICENSE-DATA.md	371ea8622674	Define CC BY 4.0 dataset ownership, attribution, scope and source exclusions.
-README.md	44b54576ef53	Introduce BoroughDrive with demo, video, contents, documentation and license links.
+README.md	0787b6456223	Introduce BoroughDrive with demo, video, contents, documentation and license links.
 data/DIR.md	4afb936996fd	Release geometry and original synthetic fleet data.
 data/geometry/DIR.md	c36d36d19950	Normalized city centerlines, demo subsets, simulator routes and source checksums.
 data/geometry/geometry-manifest.json	af11b35f7f8a	Road counts, source provenance and geometry checksums
@@ -32,15 +32,15 @@ docs/GITHUB-PAGES.md	014ab000be1d	Explain GitHub Pages setup, video playback and
 docs/GITLAB.md	dd93f21cf4c8	Explain adding a GitLab remote and deploying the static site with GitLab Pages.
 docs/LOCAL-VERIFICATION.md	46e4706b1473	Local verification results for the dataset, models, demo and silent video
 docs/PORTFOLIO.md	c13bc5580bc4	Ready-to-paste portfolio case study, metadata, thumbnail alt text and call to action.
-docs/PUBLISHING.md	c2ea76660e41	Prepare licensed Kaggle, Hugging Face, portfolio and website publications.
+docs/PUBLISHING.md	e7bc4eee18d3	Prepare licensed Kaggle, Hugging Face, portfolio and website publications.
 docs/README.md	0b4753abfa98	Explain the architecture, workflows, licenses and every tracked file.
 docs/RELEASE-GUIDE.md	a006e1bd62a2	First-read guide with package contents, verified sample metrics and Git history instructions.
 docs/SEO.md	41d5e8a0ccfd	Discoverability copy, page titles, slugs, descriptions and platform guidance.
 huggingface/DIR.md	384ed0aae8c0	Templates and helpers for separate dataset and model repositories.
 huggingface/dataset/DIR.md	5767aed31f59	Metadata, Parquet configurations, loading example and source notes.
-huggingface/dataset/README.md	a7ca6d2ecd89	Dataset card declaring CC BY 4.0 with sample loading and attribution.
+huggingface/dataset/README.md	1a0af0ca44b4	Dataset card declaring CC BY 4.0 with sample loading and attribution.
 huggingface/model/DIR.md	6b2edff238c0	Model card and standard-library inference script.
-huggingface/model/README.md	6d56c6b87ab1	Model card declaring CC BY 4.0 with inference and simulation evaluation.
+huggingface/model/README.md	339d0868832d	Model card declaring CC BY 4.0 with inference and simulation evaluation.
 huggingface/model/inference.py	d682c83c6cc1	Standalone CLI for running the portable ETA model
 kaggle/BoroughSignal-Kaggle.ipynb	00673c43fadd	Kaggle notebook for dataset verification and CPU/CUDA benchmarking
 kaggle/DATA-CARD.md	70b45c06ec92	Kaggle listing with sample sizes, license selection and creator credit.
@@ -61,7 +61,7 @@ pipeline/build_site.py	6324f41b7034	Stage only the demo, video, captions and not
 pipeline/demo.py	dba7976a1756	Prepare routable geometry and outgoing street names for the browser
 pipeline/generate.py	98634cd086ca	Seeded fleet trip and telemetry generator with sharded byte-target mode
 pipeline/release.py	d1ffc6896604	Build the ZIP and verify individual Git commits, directory guides and SHA-256 contents.
-pipeline/roads.py	757d94b	Fetch or normalize NYC streets and sample connected route paths
+pipeline/roads.py	757d94bcef9b	Fetch or normalize NYC streets and sample connected route paths
 pipeline/stage_publishing.py	313c3ab15cdf	Stage platform-specific uploads with licenses and attribution included.
 pipeline/standalone.py	53e421f05b3e	Embed browser assets and replay data into portable UTF-8 HTML.
 pipeline/train.py	15ad5017685a	Fit and export ETA models and measure chronological test error

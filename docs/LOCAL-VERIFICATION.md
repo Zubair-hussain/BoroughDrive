@@ -7,8 +7,8 @@
 | Compressed-byte target mode | Tested an 8,000,000-byte target. Generated and validated 8,062,270 bytes in three shard pairs. |
 | Reference ETA | 14.8854 s holdout MAE, 28.6737 s route-median MAE, 875 test rows |
 | XGBoost CPU | 14.8115 s holdout MAE on the same 875 simulated trips, 0.000112 s maximum portable-export difference across 32 probes |
-| Browser tests | Chromium software WebGL rendered actual Three.js. Desktop and mobile route controls, progress, follow camera, reduced motion and the offline HTML completed replay. |
-| MP4 | 1280×720 H.264 with AAC narration and an English subtitle track. Also includes a separate SRT file. |
+| Browser tests | Chromium software WebGL rendered actual Three.js. Desktop and mobile controls, the street-level and overhead cameras, named turn guidance, ETA countdown, reduced motion, Canvas fallback and offline HTML completed browser replay. |
+| MP4 | 1280×720 H.264 with AAC narration and an English subtitle track. The 3D and overhead sequences use footage captured from the browser. Also includes a separate SRT file. |
 | 30 GB build | Generation profile included. Full-scale output awaits a volume with sufficient room. |
 | Rust binary and external runs | Cargo compilation, Rust HTTP benchmark, Kaggle CUDA execution and external publication await an appropriate runtime and signed-in platform access. |
 

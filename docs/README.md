@@ -126,6 +126,7 @@ Paths below link directly to the source. Generated outputs and `.git/` are exclu
 | [.github/DIR.md](../.github/DIR.md) | Explain GitHub automation and point to the deployment guide. |
 | [.github/workflows/DIR.md](../.github/workflows/DIR.md) | Describe the Pages workflow and shared website builder. |
 | [.github/workflows/deploy-pages.yml](../.github/workflows/deploy-pages.yml) | Deploy the standalone demo, video and license notices to GitHub Pages. |
+| [.github/workflows/publish-huggingface.yml](../.github/workflows/publish-huggingface.yml) | Execute the benchmark notebook and publish measured outputs using restricted Hub Trusted Publishers. |
 | [.gitignore](../.gitignore) | Ignore build folders, caches and generated release containers. |
 | [.gitlab-ci.yml](../.gitlab-ci.yml) | Publish the same static website with GitLab Pages on the default branch. |
 | [BoroughSignal-Demo.html](../BoroughSignal-Demo.html) | Self-contained BoroughDrive HTML demo with embedded data and Three.js. |
@@ -154,6 +155,7 @@ Paths below link directly to the source. Generated outputs and `.git/` are exclu
 | [docs/DIR.md](../docs/DIR.md) | Field dictionary, article, verification, publishing instructions and copy for public listings. |
 | [docs/GITHUB-PAGES.md](../docs/GITHUB-PAGES.md) | Explain GitHub Pages setup, video playback and deployment troubleshooting. |
 | [docs/GITLAB.md](../docs/GITLAB.md) | Explain adding a GitLab remote and deploying the static site with GitLab Pages. |
+| [docs/HUGGINGFACE.md](../docs/HUGGINGFACE.md) | Explain artwork, executed notebooks, benchmarking and restricted OIDC publishing to the Hub. |
 | [docs/LOCAL-VERIFICATION.md](../docs/LOCAL-VERIFICATION.md) | Local verification results for the dataset, models, demo and silent video |
 | [docs/PORTFOLIO.md](../docs/PORTFOLIO.md) | Ready-to-paste portfolio case study, metadata, thumbnail alt text and call to action. |
 | [docs/PUBLISHING.md](../docs/PUBLISHING.md) | Prepare licensed Kaggle, Hugging Face, portfolio and website publications. |
@@ -161,15 +163,21 @@ Paths below link directly to the source. Generated outputs and `.git/` are exclu
 | [docs/RELEASE-GUIDE.md](../docs/RELEASE-GUIDE.md) | First-read guide with package contents, verified sample metrics and Git history instructions. |
 | [docs/SEO.md](../docs/SEO.md) | Discoverability copy, page titles, slugs, descriptions and platform guidance. |
 | [huggingface/DIR.md](../huggingface/DIR.md) | Templates and helpers for separate dataset and model repositories. |
+| [huggingface/benchmark-requirements.txt](../huggingface/benchmark-requirements.txt) | List Python dependencies for executing and publishing the benchmark notebook. |
+| [huggingface/build_benchmark.py](../huggingface/build_benchmark.py) | Generate the reproducible notebook with integrity checks, real model comparisons and charts. |
 | [huggingface/dataset/DIR.md](../huggingface/dataset/DIR.md) | Metadata, Parquet configurations, loading example and source notes. |
 | [huggingface/dataset/README.md](../huggingface/dataset/README.md) | Dataset card declaring CC BY 4.0 with sample loading and attribution. |
 | [huggingface/model/DIR.md](../huggingface/model/DIR.md) | Model card and standard-library inference script. |
 | [huggingface/model/README.md](../huggingface/model/README.md) | Model card declaring CC BY 4.0 with inference and simulation evaluation. |
 | [huggingface/model/inference.py](../huggingface/model/inference.py) | Standalone CLI for running the portable ETA model |
+| [huggingface/notebook.ipynb](../huggingface/notebook.ipynb) | Runnable Hub and Colab benchmark notebook, with saved outputs after the verified CI run. |
+| [huggingface/prepare_hub.py](../huggingface/prepare_hub.py) | Stage original data/model, cards, thumbnail, executed notebook and measured reports for both Hub repositories. |
+| [huggingface/publish_hub.py](../huggingface/publish_hub.py) | Exchange a repository-scoped OIDC credential and upload each changed Hub file in its own commit. |
 | [kaggle/BoroughSignal-Kaggle.ipynb](../kaggle/BoroughSignal-Kaggle.ipynb) | Kaggle notebook for dataset verification and CPU/CUDA benchmarking |
 | [kaggle/DATA-CARD.md](../kaggle/DATA-CARD.md) | Kaggle listing with sample sizes, license selection and creator credit. |
 | [kaggle/DIR.md](../kaggle/DIR.md) | Reproducible notebook, notebook generator, and copy for the dataset listing. |
 | [kaggle/build_notebook.py](../kaggle/build_notebook.py) | Readable source for regenerating the Kaggle notebook |
+| [media/BoroughDrive-Thumbnail.png](../media/BoroughDrive-Thumbnail.png) | User-supplied promotional thumbnail, preserved unchanged from tesla-thumbnail.png. |
 | [media/BoroughSignal-Cover.png](../media/BoroughSignal-Cover.png) | Cover extracted from the updated Traffic view product film |
 | [media/BoroughSignal-Explainer.mp4](../media/BoroughSignal-Explainer.mp4) | Silent 25-second 1080p walkthrough of the Traffic, City and Route views |
 | [media/BoroughSignal-Explainer.srt](../media/BoroughSignal-Explainer.srt) | Timed English descriptions for the silent product film |
@@ -216,6 +224,8 @@ Paths below link directly to the source. Generated outputs and `.git/` are exclu
 | [web/vendor/three.module.min.js](../web/vendor/three.module.min.js) | Unmodified pinned Three.js r180 rendering runtime from npm |
 
 ## Documentation topics
+
+- [Hugging Face notebooks, thumbnail and Trusted Publishers](HUGGINGFACE.md)
 
 - [Field dictionary and source provenance](DATA-DICTIONARY.md)
 - [Original local verification measurements](LOCAL-VERIFICATION.md)

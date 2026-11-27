@@ -27,7 +27,7 @@
       <div class="location"><span>NYC</span><span id="map-borough">Manhattan</span></div>
     </section>
     <div class="workspace">
-      <section class="map-panel" aria-label="3D delivery map">
+      <section class="map-panel" data-view="traffic" aria-label="3D delivery map">
         <div id="viewport" role="img" aria-label="Stylized 3D view of the delivery route"></div>
         <div class="map-vignette" aria-hidden="true"></div>
         <div class="map-top">
@@ -36,13 +36,14 @@
             <div><span id="maneuver" class="maneuver">Continue ahead</span><strong id="street">Loading route</strong><span id="turn-distance">—</span></div>
           </div>
           <div class="map-tools" role="group" aria-label="Map camera">
-            <button id="drive" type="button" aria-pressed="true" disabled>Drive view</button>
-            <button id="view" type="button" aria-pressed="false" disabled>Route view</button>
+            <button id="traffic" type="button" aria-pressed="true" disabled>Traffic</button>
+            <button id="drive" type="button" aria-pressed="false" disabled>City</button>
+            <button id="view" type="button" aria-pressed="false" disabled>Route</button>
           </div>
         </div>
         <div class="map-bottom">
           <div class="speed-card"><span id="vehicle-speed">0</span><small>MPH</small></div>
-          <div class="scene-notes"><span id="geometry">NYC Open Data roads</span><span id="renderer">Loading map</span></div>
+          <div class="scene-notes"><span id="traffic-count" hidden></span><span id="geometry">NYC Open Data roads</span><span id="renderer">Loading map</span></div>
         </div>
       </section>
       <aside class="sidebar">

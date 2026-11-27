@@ -1,0 +1,56 @@
+File	Commit	Description
+.gitignore	6ee788c6d0b4	Ignore local caches, work directories and compiled dependencies
+BoroughSignal-Demo.html	e924d96e8267	Self-contained offline Three.js vehicle replay and ETA demonstration
+README.md	38c4c72308bd	Project overview, quickstart and 30 GB build command
+data/geometry/geometry-manifest.json	af11b35f7f8a	Road counts, source provenance and geometry checksums
+data/geometry/roads.geojson	f82c76c6d757	Citywide normalized NYC Centerline road parts with selected street metadata
+data/geometry/routes.json	5dc466f98dcc	180 reproducible simulated routes with joined road IDs and line geometry
+data/geometry/visual-roads.geojson	50fe98a88ad1	Road parts within the five demo districts used by the browser
+data/sample/dataset-manifest.json	6867cc4dc1fb	Per-shard byte sizes, descriptions, row counts and checksums
+data/sample/telemetry/part-00000.parquet	21849eac17ed	Original 120,000 GPS-like events for trip shard 00000
+data/sample/telemetry/part-00001.parquet	043426a77cb2	Original 120,000 GPS-like events for trip shard 00001
+data/sample/trips/part-00000.parquet	28e536a653f4	Original synthetic trips 0 through 2,999 with model features and duration
+data/sample/trips/part-00001.parquet	0237c2de0b4a	Original synthetic trips 3,000 through 5,999 with model features and duration
+docs/ARTICLE.md	9c59780c6e3e	Publication draft connecting Tesla Reality View, Discord Rust and NYC fleet ETA
+docs/DATA-DICTIONARY.md	ec54298a04e8	Field meanings, units, simulation limits, provenance and attribution
+docs/LOCAL-VERIFICATION.md	fc6f60badd66	Local test outcomes, measured CPU metrics and pending external checks
+docs/PUBLISHING.md	3d834d7c60e0	Step-by-step Kaggle, Hugging Face and larger dataset release instructions
+docs/SEO.md	47448b6cdaa2	Public titles, URL slugs, search copy, preview alt text and client CTA
+huggingface/dataset/README.md	ea3c46384255	Hugging Face dataset card with streaming configs for trips and telemetry
+huggingface/model/README.md	28ca9a760158	Hugging Face model card with evaluation, examples and intended use
+huggingface/model/inference.py	d682c83c6cc1	Standalone CLI for running the portable ETA model
+kaggle/BoroughSignal-Kaggle.ipynb	00673c43fadd	Kaggle notebook for dataset verification and CPU/CUDA benchmarking
+kaggle/build_notebook.py	ec38c3fb91bb	Readable source for regenerating the Kaggle notebook
+media/BoroughSignal-Cover.png	c0052075a74f	Original publication cover based on the rendered Three.js prototype
+media/BoroughSignal-Explainer.mp4	e8e7b81e9111	Narrated 16:9 SaaS product walkthrough with actual app footage
+media/BoroughSignal-Explainer.srt	acfd679c4513	English captions for the explainer
+media/render.py	ee73a72eb465	Motion graphics and narration generator for the explainer
+model/eta-model.json	660977d6739f	Fitted portable gradient-boosted ETA model parameters
+model/metrics.json	7e19a03f324e	Reproducible baseline and held-out model evaluation
+model/parity-fixture.json	ec48ab0ca18f	32 test vectors and expected portable model predictions
+pipeline/demo.py	fd49053403c5	Convert road and route geometry into lightweight 3D demo data
+pipeline/generate.py	98634cd086ca	Seeded fleet trip and telemetry generator with sharded byte-target mode
+pipeline/release.py	aa258f3796b8	Create the project ZIP, SHA-256 list and Git bundle
+pipeline/roads.py	a134beb15a1c	Fetch or normalize NYC streets and sample connected route paths
+pipeline/standalone.py	8a06a1ed3c39	Embed scripts, geometry and styling in portable offline HTML
+pipeline/train.py	15ad5017685a	Fit and export ETA models and measure chronological test error
+pipeline/validate.py	84afcc150a00	Check geometry, all sample shards, joins and model parity
+requirements.txt	39be7ff5bf37	Python environment dependencies for data generation and model training
+tests/browser.py	1a2beab5ffd2	Chromium end-to-end replay checks and media frame capture
+tests/notebook.py	f0081238bcd1	Run the Kaggle notebook code cells locally in order
+tests/tracker_http.py	da67e8d1a17c	HTTP model parity and concurrent SSE position latency checks for Rust
+tests/web.test.mjs	1e3702346f18	Node checks for route interpolation and the five visualization districts
+tracker/Cargo.toml	98a958e8caf8	Rust crate metadata and Axum/Tokio dependency declarations
+tracker/src/main.rs	c6e0722f57cb	Rust ETA endpoint, distance-based replay, SSE and model parity tests
+web/app.js	ea96ddaf7d72	Browser replay controls, Rust adapter and application UI state
+web/demo-data.json	9ffa2f204abf	Browser-ready road network, sample ETA features and 25 playable routes
+web/index.html	ea4dbecf2861	Accessible 3D dashboard and publication metadata
+web/package.json	6883dfe622a9	Pinned Three.js version and package commands
+web/scene.js	3053af01a3a2	Browser-side distance interpolation, procedural blocks and Canvas fallback
+web/style.css	7c78694cee1b	Responsive dashboard layout and styling
+web/three-view.js	a23895e86069	Three.js street meshes, route strip, vehicle marker and follow camera
+web/vendor.mjs	8bf021cfe034	Copy pinned Three.js build assets from npm to the served folder
+web/vendor/LICENSE	948896b4aef2	Upstream MIT license for vendored Three.js modules
+web/vendor/three.core.min.js	ecc504c520e3	Unmodified pinned Three.js r180 core runtime from npm
+web/vendor/three.module.min.js	2641c475046a	Unmodified pinned Three.js r180 rendering runtime from npm
+FILE-INDEX.tsv	See HEAD	Catalog of every source file and its individual Git commit

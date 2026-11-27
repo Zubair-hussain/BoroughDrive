@@ -1,49 +1,93 @@
-import {cumulative, createCanvas, positionAt} from "./scene.js";
+import {cumulative, createCanvas, createRouteMap, positionAt, routeTurns} from "./scene.js";
 import {createThree} from "./three-view.js";
 
 const element = id => document.getElementById(id);
-const elements = Object.fromEntries(["viewport","borough","route","speed","start","eta","progress","percent","status",
-  "map-borough","conditions","mode","renderer","geometry","view"].map(id => [id, element(id)]));
+const elements = Object.fromEntries([
+  "viewport", "borough", "route", "speed", "start", "eta", "remaining", "progress", "percent",
+  "status", "map-borough", "conditions", "mode", "renderer", "geometry", "view", "drive",
+  "route-map", "direction-icon", "maneuver", "street", "turn-distance", "vehicle-speed",
+].map(id => [id, element(id)]));
 const query = new URLSearchParams(location.search);
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const weather = ["Dry", "Rain", "Snow"];
-let map, scene, route, lineDistances, animation, events, position, useRust = false, generation = 0, follow = false;
+const miniMap = createRouteMap(elements["route-map"]);
+let map, scene, route, lineDistances, turns, animation, events, position, eta;
+let progressValue = 0, useRust = false, generation = 0, follow = true, playing = false;
 
 function cancel() {
   generation++;
   cancelAnimationFrame(animation);
   if (events) events.close();
   events = undefined;
-}
-
-function update(progress, point) {
-  position = point ?? positionAt(route.line, lineDistances, progress);
-  map.update(position);
-  const value = Math.floor(progress * 100);
-  elements.progress.value = value;
-  elements.percent.textContent = `${value}%`;
+  playing = false;
 }
 
 function formatEta(seconds) {
-  return `${Math.floor(seconds / 60)}m ${String(Math.floor(seconds % 60)).padStart(2,"0")}s`;
+  return `${Math.floor(seconds / 60)}m ${String(Math.floor(seconds % 60)).padStart(2, "0")}s`;
+}
+
+function formatDistance(meters) {
+  return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${Math.round(meters)} m`;
+}
+
+function streetLabel(value) {
+  return value?.toLowerCase().replace(/\s+/g, " ").replace(/\b[a-z]/g, letter => letter.toUpperCase());
+}
+
+function updateGuidance(progress) {
+  const along = progress * lineDistances.at(-1);
+  const next = turns.find(turn => turn.at >= along - .017);
+  const icon = elements["direction-icon"];
+  if (progress === 1) {
+    icon.textContent = "✓";
+    elements.maneuver.textContent = "Destination reached";
+    elements.street.textContent = streetLabel(route.streets?.at(-1)) || scene.borough;
+    elements["turn-distance"].textContent = "Trip complete";
+    return;
+  }
+  icon.textContent = next ? (next.type === "left" ? "↰" : "↱") : "↑";
+  elements.maneuver.textContent = next ? `Turn ${next.type}` : "Continue to destination";
+  elements.street.textContent = streetLabel(next?.street ?? route.streets?.at(-1)) || "Planned route";
+  elements["turn-distance"].textContent = formatDistance(Math.max(0, ((next?.at ?? lineDistances.at(-1))-along)*100));
+}
+
+function update(progress, point) {
+  progressValue = progress;
+  position = point ?? positionAt(route.line, lineDistances, progress);
+  map.update(position, progress);
+  miniMap.update(position);
+  const value = Math.floor(progress * 100);
+  elements.progress.value = value;
+  elements.percent.textContent = `${value}%`;
+  elements.remaining.textContent = formatDistance(route.features[0] * (1-progress));
+  elements.eta.textContent = formatEta(Math.max(0, eta * (1-progress)));
+  const cruising = Math.min(49, Math.round(route.features[0] * 2.23694 / Math.max(1, eta)));
+  elements["vehicle-speed"].textContent = playing && progress < 1 ? String(cruising) : "0";
+  updateGuidance(progress);
 }
 
 function setRoute() {
   cancel();
   const id = generation;
   route = scene.routes[Number(elements.route.value)];
+  eta = route.eta_s;
   lineDistances = cumulative(route.line);
+  turns = routeTurns(route, lineDistances);
   map.load(scene, route);
+  miniMap.load(scene, route);
   update(0);
-  elements.eta.textContent = formatEta(route.eta_s);
-  elements.conditions.textContent = `${(route.features[0]/1000).toFixed(2)} km · ${weather[route.features[4]]} · ${route.features[3] < 5 ? "Weekday" : "Weekend"}`;
+  elements.conditions.textContent = `${formatDistance(route.features[0])} total · ${weather[route.features[4]]}`;
   elements.status.textContent = "Ready to replay";
-  elements.start.textContent = "▶︎ Start replay";
+  elements.start.textContent = "Start replay";
   if (useRust) {
-    fetch("./api/eta",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({features:route.features})})
+    fetch("./api/eta", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({features:route.features})})
       .then(response => response.ok ? response.json() : null)
-      .then(data => { if (id === generation && Number.isFinite(data?.eta_s)) elements.eta.textContent = formatEta(data.eta_s); })
-      .catch(() => {});
+      .then(data => {
+        if (id === generation && Number.isFinite(data?.eta_s)) {
+          eta = data.eta_s;
+          elements.eta.textContent = formatEta(eta * (1-progressValue));
+        }
+      }).catch(() => {});
   }
 }
 
@@ -57,6 +101,7 @@ function setBorough(data) {
 function complete() {
   if (events) events.close();
   events = undefined;
+  playing = false;
   elements.status.textContent = "Delivered";
   elements.start.textContent = "↻ Replay again";
 }
@@ -75,6 +120,7 @@ function browserReplay(speed, from = 0) {
 
 function replay() {
   cancel();
+  playing = true;
   update(0);
   elements.status.textContent = "In transit";
   elements.start.textContent = "↻ Restart replay";
@@ -94,9 +140,17 @@ function replay() {
       if (events !== source) return;
       source.close();
       events = undefined;
-      if (last < 1) browserReplay(speed,last);
+      if (last < 1) browserReplay(speed, last);
     };
   } else browserReplay(speed);
+}
+
+function setCamera(drive) {
+  follow = drive;
+  elements.drive.setAttribute("aria-pressed", String(drive));
+  elements.view.setAttribute("aria-pressed", String(!drive));
+  map.setFollow(drive);
+  map.update(position, progressValue);
 }
 
 async function initialize() {
@@ -107,22 +161,18 @@ async function initialize() {
     return response.json();
   })();
   map = createCanvas(elements.viewport);
-  elements.renderer.textContent = "Offline preview";
+  map.setFollow(follow);
+  elements.renderer.textContent = "Canvas preview";
   elements.geometry.textContent = data.geometry === "schematic" ? "Schematic streets" : "NYC Open Data roads";
   elements.borough.replaceChildren(...data.scenes.map((item,index) => new Option(item.borough,index)));
   elements.borough.addEventListener("change", () => setBorough(data));
   elements.route.addEventListener("change", setRoute);
   elements.speed.addEventListener("change", setRoute);
   elements.start.addEventListener("click", replay);
-  elements.view.addEventListener("click", () => {
-    follow = !follow;
-    elements.view.setAttribute("aria-pressed", String(follow));
-    elements.view.textContent = follow ? "Overview" : "Follow vehicle";
-    map.setFollow(follow);
-    if (position) map.update(position);
-  });
+  elements.drive.addEventListener("click", () => setCamera(true));
+  elements.view.addEventListener("click", () => setCamera(false));
   setBorough(data);
-  for (const name of ["borough","route","start","view"]) elements[name].disabled = false;
+  for (const name of ["borough", "route", "start", "view", "drive"]) elements[name].disabled = false;
   if (!inline) fetch("./api/health").then(async response => {
     if (response.ok && (await response.text()).trim() === "boroughsignal-rust") {
       useRust = true;
@@ -130,20 +180,17 @@ async function initialize() {
     }
   }).catch(() => {});
   if (query.get("renderer") !== "canvas") {
-    const url = "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
     try {
-      let THREE;
-      try { THREE = await import("./vendor/three.module.min.js"); }
-      catch { THREE = await import(url); }
-      const previous = map;
-      map = createThree(elements.viewport,THREE);
-      previous.dispose();
-      map.setFollow(follow);
-      map.load(scene,route);
-      if (position) map.update(position);
+      const THREE = await import("./vendor/three.module.min.js");
+      const next = createThree(elements.viewport, THREE);
+      next.setFollow(follow);
+      next.load(scene, route);
+      next.update(position, progressValue);
+      map.dispose();
+      map = next;
       elements.renderer.textContent = "Three.js";
-    } catch {
-      elements.renderer.textContent = "Offline preview";
+    } catch (error) {
+      console.warn("WebGL preview fell back to Canvas.", error);
     }
   }
 }

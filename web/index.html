@@ -3,51 +3,73 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#09121b">
-  <title>BoroughSignal — NYC 3D Fleet Tracker and AI ETA Demo</title>
-  <meta name="description" content="Replay a simulated delivery across New York City's five boroughs with BoroughSignal, an open dataset and Rust fleet tracker with a 3D city view and AI ETA.">
-  <meta property="og:title" content="BoroughSignal — NYC 3D Fleet Tracker">
-  <meta property="og:description" content="Explore five boroughs, test a simulated route, and see how an ETA model and Rust tracker work together.">
+  <meta name="theme-color" content="#10131d">
+  <title>BoroughSignal — NYC 3D Fleet Navigation</title>
+  <meta name="description" content="Replay a simulated delivery on New York City roads with a Three.js driving view, turn guidance, a live route map and a model-based ETA.">
+  <meta property="og:title" content="BoroughSignal — NYC 3D Fleet Navigation">
+  <meta property="og:description" content="Follow a simulated fleet vehicle street by street through New York City.">
   <meta property="og:type" content="website">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="./"><span class="monogram" aria-hidden="true">B<span></span></span>Borough<span class="signal">Signal</span></a>
-    <span class="environment"><i></i><span id="mode">Browser replay</span></span>
-    <a class="contact" href="https://zubairhussain.xyz/">Work with Zubair ↗︎</a>
+    <a class="brand" href="./"><span class="monogram" aria-hidden="true"><i></i><i></i><i></i></span>BoroughSignal</a>
+    <span class="environment"><i></i><span id="mode">Local simulation</span></span>
+    <a class="contact" href="https://zubairhussain.xyz/">Work with Zubair <span aria-hidden="true">↗︎</span></a>
   </header>
   <main>
-    <section class="intro">
-      <p class="eyebrow">NYC FLEET SIMULATOR</p>
-      <h1>See the route.<br><span>Know the ETA.</span></h1>
-      <p class="subhead">Replay a delivery through New York City and see the AI estimate before it starts.</p>
+    <section class="intro" aria-label="Project">
+      <div>
+        <h1>Fleet navigation<span>.</span></h1>
+        <p class="subhead">Follow a simulated delivery on New York City roads.</p>
+      </div>
+      <div class="location"><span>NYC</span><span id="map-borough">Manhattan</span></div>
     </section>
     <div class="workspace">
       <section class="map-panel" aria-label="3D delivery map">
-        <div id="viewport" role="img" aria-label="Stylized 3D map with a simulated delivery route"></div>
-        <div class="map-top"><div><p>FLEET MAP</p><strong id="map-borough">Manhattan</strong></div><div class="map-tools"><span id="renderer">Loading</span><button id="view" type="button" aria-pressed="false" disabled>Follow vehicle</button></div></div>
-        <div class="map-bottom"><span class="map-key"><i></i> Planned route</span><span id="geometry">Schematic streets</span></div>
+        <div id="viewport" role="img" aria-label="Stylized 3D view of the delivery route"></div>
+        <div class="map-vignette" aria-hidden="true"></div>
+        <div class="map-top">
+          <div class="guidance">
+            <span id="direction-icon" aria-hidden="true">↑</span>
+            <div><span id="maneuver" class="maneuver">Continue ahead</span><strong id="street">Loading route</strong><span id="turn-distance">—</span></div>
+          </div>
+          <div class="map-tools" role="group" aria-label="Map camera">
+            <button id="drive" type="button" aria-pressed="true" disabled>Drive view</button>
+            <button id="view" type="button" aria-pressed="false" disabled>Route view</button>
+          </div>
+        </div>
+        <div class="map-bottom">
+          <div class="speed-card"><span id="vehicle-speed">0</span><small>MPH</small></div>
+          <div class="scene-notes"><span id="geometry">NYC Open Data roads</span><span id="renderer">Loading map</span></div>
+        </div>
       </section>
       <aside class="sidebar">
-        <section class="panel">
-          <h2>Replay controls</h2>
-          <label for="borough">Borough</label><select id="borough" disabled></select>
-          <label for="route">Route</label><select id="route" disabled></select>
-          <label for="speed">Replay speed</label><select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
-          <button id="start" disabled>▶︎ Start replay</button>
-        </section>
-        <section class="panel stats">
-          <h2>Trip estimate</h2>
-          <div id="eta" class="eta">—</div>
-          <p id="conditions">Loading route details</p>
+        <section class="panel trip-panel">
+          <div class="panel-heading"><h2>Trip details</h2><span class="state" id="status" role="status">Preparing map</span></div>
+          <div class="fields">
+            <label>Borough<select id="borough" disabled></select></label>
+            <label>Route<select id="route" disabled></select></label>
+          </div>
+          <div class="stats">
+            <div><div class="stat-label">AI ETA</div><div id="eta" class="eta">—</div></div>
+            <div><div class="stat-label">Remaining</div><div id="remaining" class="remaining">—</div></div>
+          </div>
           <progress id="progress" aria-label="Replay progress" max="100" value="0"></progress>
-          <div class="progress-text"><span id="status" role="status">Preparing map</span><span id="percent">0%</span></div>
+          <div class="progress-text"><span id="conditions">Loading route details</span><span id="percent">0%</span></div>
+          <div class="actions">
+            <button id="start" disabled>Start replay</button>
+            <label class="speed-control"><span class="sr-only">Replay speed</span><select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+          </div>
+        </section>
+        <section class="panel mini-panel">
+          <div class="panel-heading"><h2>Route overview</h2><span class="pin-key"><i></i> Destination</span></div>
+          <canvas id="route-map" role="img" aria-label="Route map with the current simulated vehicle position"></canvas>
         </section>
       </aside>
     </div>
-    <footer>Simulated vehicle and ETA model <span>·</span> Original demo by Syed Zubair Hussain Shah</footer>
+    <footer>Original demo by Syed Zubair Hussain Shah <span>·</span> Streets from NYC Open Data. Traffic and streetscape are simulated.</footer>
   </main>
 </body>
 </html>

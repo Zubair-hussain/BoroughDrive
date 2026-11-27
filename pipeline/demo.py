@@ -12,6 +12,13 @@ def build(geometry, model_path, output):
     geometry = Path(geometry)
     roads = json.loads((geometry / "visual-roads.geojson").read_text())["features"]
     routes = json.loads((geometry / "routes.json").read_text())
+    streets = {}
+    for road in roads:
+        name = road["properties"].get("street_name")
+        if name:
+            coordinates = road["geometry"]["coordinates"]
+            for a, b in zip(coordinates, coordinates[1:]):
+                streets[tuple(sorted((tuple(a), tuple(b))))] = name
     provenance = json.loads((geometry / "geometry-manifest.json").read_text())
     model = json.loads(Path(model_path).read_text())
     scenes = []
@@ -31,8 +38,12 @@ def build(geometry, model_path, output):
             example = [route["distance_m"], len(route["road_ids"]), 17 if i % 2 == 0 else 11,
                        3, i % 3, round(.30 + i * .12, 2), code]
             baseline = infer(model, example)
+            coordinates = route["coordinates"]
+            names = [streets.get(tuple(sorted((tuple(a), tuple(b)))))
+                     for a, b in zip(coordinates, coordinates[1:])]
             options.append({"id": route["route_id"], "name": f"Route {i+1:02}", "features": example,
-                            "eta_s": round(baseline, 2), "line": [project(p) for p in route["coordinates"]]})
+                            "eta_s": round(baseline, 2), "line": [project(p) for p in coordinates],
+                            "streets": names})
         scenes.append({"borough": borough, "roads": network, "routes": options})
     write_json(output, {"name": "BoroughSignal", "geometry": provenance["geometry"], "features": list(FEATURES),
                         "center": CENTER, "scenes": scenes})

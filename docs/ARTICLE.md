@@ -8,13 +8,13 @@ I built **BoroughSignal**, a delivery-tracking prototype using New York City str
 
 ## Try the tracker
 
-Open `BoroughSignal-Demo.html` in a WebGL-capable browser. Pick a borough and route, check the predicted trip time, then hit **Start replay**. Use **Follow vehicle** to see what's ahead as the marker moves. You can speed up replay independently from the ETA.
+Open `BoroughSignal-Demo.html` in a WebGL-capable browser. Pick a borough and route, check the predicted trip time, then hit **Start replay**. Use **Drive view** to follow the vehicle at street level and watch the turn card count down to the next named street. Switch to **Route view** to see the same trip from above. You can speed up replay independently from the ETA.
 
 Then switch to Brooklyn, pick **Route 03**, and replay at **2×**. This is the kind of flow I’d put in front of a dispatch team: select a vehicle, understand its route and check what the customer sees.
 
 ## Where the streets came from
 
-The City of New York publishes a street centerline export with road geometry and traffic direction. I normalized 122,331 source records into **136,825** line parts for GIS use and picked smaller neighborhoods for the browser demo. I sampled 180 connected paths and generated **6,000 trips and 240,000 GPS-like observations**. The route geometry follows real streets. The positions, weather, congestion and travel times come from the simulator. [NYC Open Data Centerline](https://data.cityofnewyork.us/d/inkn-q76z)
+The City of New York publishes a street centerline export with road geometry and traffic direction. I normalized 122,331 source records into **136,825** line parts for GIS use and picked smaller neighborhoods for the browser demo. I sampled 180 connected paths and generated **6,000 trips and 240,000 GPS-like observations**. The route geometry follows real streets. The positions, weather, congestion and travel times come from the simulator. The 3D traffic, lanes and buildings illustrate the driving scene. [NYC Open Data Centerline](https://data.cityofnewyork.us/d/inkn-q76z)
 
 The sample is for prototyping a tracking interface and stress-testing a data pipeline. A production ETA would need authorized fleet data and an evaluation that reflects where and when that fleet actually drives.
 

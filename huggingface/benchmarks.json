@@ -1,0 +1,85 @@
+{
+  "status": "passed",
+  "synthetic": true,
+  "environment": {
+    "executed_at_utc": "2026-11-27T11:37:16.363201+00:00",
+    "python": "3.12.16 (main, Oct 26 2026, 02:48:44) [GCC 15.2.0]",
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+    "processor": "",
+    "logical_cpus": 4,
+    "threads": 4,
+    "libraries": {
+      "numpy": "2.5.5",
+      "pandas": "2.3.3",
+      "pyarrow": "23.0.1",
+      "scikit-learn": "1.8.0",
+      "xgboost": "3.4.1",
+      "matplotlib": "3.11.2",
+      "huggingface_hub": "2.5.0"
+    },
+    "dataset_revision": "834583557e4930a9d380a5fad8818bd07c2091b5",
+    "model_revision": "1ef556abda1658d33567f6fe7842697cd2b87caa",
+    "github_run_url": "https://github.com/Zubair-hussain/BoroughDrive/actions/runs/45991874217",
+    "github_source_commit": "8e4994d5a1aa23f13ed5081670676859886c3d9f",
+    "gpu_hardware": []
+  },
+  "dataset": {
+    "repo_id": "zubairH123/boroughdrive-nyc-fleet-gps-eta",
+    "revision": "834583557e4930a9d380a5fad8818bd07c2091b5",
+    "trips": 6000,
+    "telemetry": 240000,
+    "manifest_sha256": "eabd299409106876fd1a28b4ab3721f4ab1db33ad9379f6bf77e8c72c51d8288",
+    "split_counts": {
+      "train": 4206,
+      "validation": 919,
+      "test": 875
+    },
+    "verified_shards": 4
+  },
+  "model": {
+    "repo_id": "zubairH123/boroughdrive-nyc-eta",
+    "revision": "1ef556abda1658d33567f6fe7842697cd2b87caa",
+    "artifact_sha256": "1572f130cf02e6f1a8a0cc665781bb5bb2be3aec23c2d97e6bcf49ad78afe218"
+  },
+  "benchmarks": [
+    {
+      "model": "Route median",
+      "train_s": null,
+      "predict_batch_ms": 0.28997000001140805,
+      "mae_s": 28.673714285714286,
+      "rmse_s": 40.051063834631336,
+      "p90_abs_error_s": 62.0
+    },
+    {
+      "model": "Reference CPU",
+      "train_s": 0.15913955400000646,
+      "predict_batch_ms": 4.198102000003701,
+      "mae_s": 14.885411525574783,
+      "rmse_s": 21.083370387209172,
+      "p90_abs_error_s": 32.02768557157712
+    },
+    {
+      "model": "Published portable JSON",
+      "train_s": null,
+      "predict_batch_ms": 31.678194000022586,
+      "mae_s": 14.885411525574783,
+      "rmse_s": 21.083370387209172,
+      "p90_abs_error_s": 32.02768557157712
+    },
+    {
+      "model": "XGBoost CPU",
+      "train_s": 0.04989938100001723,
+      "predict_batch_ms": 2.0718009999995957,
+      "mae_s": 14.75583373587472,
+      "rmse_s": 20.73976060239779,
+      "p90_abs_error_s": 32.09691162109375
+    }
+  ],
+  "gpu": {
+    "status": "skipped",
+    "reason": "No visible NVIDIA GPU on this runner."
+  },
+  "portable_parity_max_delta_s": 0.0,
+  "portable_mae_improvement_percent": 48.08690852795817,
+  "timing_protocol": "Training excludes downloads. Prediction is median of 5 warmed batches of 875 trips; 4 CPU threads."
+}

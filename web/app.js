@@ -4,15 +4,17 @@ import {createThree} from "./three-view.js";
 const element = id => document.getElementById(id);
 const elements = Object.fromEntries([
   "viewport", "borough", "route", "speed", "start", "eta", "remaining", "progress", "percent",
-  "status", "map-borough", "conditions", "mode", "renderer", "geometry", "view", "drive",
+  "status", "map-borough", "conditions", "mode", "renderer", "geometry", "view", "drive", "traffic", "traffic-count",
   "route-map", "direction-icon", "maneuver", "street", "turn-distance", "vehicle-speed",
 ].map(id => [id, element(id)]));
 const query = new URLSearchParams(location.search);
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const weather = ["Dry", "Rain", "Snow"];
+const cameraControls = {traffic: elements.traffic, city: elements.drive, route: elements.view};
+const panel = elements.viewport.closest(".map-panel");
 const miniMap = createRouteMap(elements["route-map"]);
 let map, scene, route, lineDistances, turns, animation, events, position, eta;
-let progressValue = 0, useRust = false, generation = 0, follow = true, playing = false;
+let progressValue = 0, useRust = false, generation = 0, camera = "traffic", playing = false;
 
 function cancel() {
   generation++;
@@ -54,7 +56,7 @@ function updateGuidance(progress) {
 function update(progress, point) {
   progressValue = progress;
   position = point ?? positionAt(route.line, lineDistances, progress);
-  map.update(position, progress);
+  refreshCamera();
   miniMap.update(position);
   const value = Math.floor(progress * 100);
   elements.progress.value = value;
@@ -145,12 +147,24 @@ function replay() {
   } else browserReplay(speed);
 }
 
-function setCamera(drive) {
-  follow = drive;
-  elements.drive.setAttribute("aria-pressed", String(drive));
-  elements.view.setAttribute("aria-pressed", String(!drive));
-  map.setFollow(drive);
-  map.update(position, progressValue);
+function refreshCamera() {
+  const observed = map.update(position, progressValue);
+  const count = elements["traffic-count"];
+  count.hidden = camera !== "traffic" || !Number.isFinite(observed);
+  if (!count.hidden) {
+    const label = `${observed} nearby`;
+    if (count.textContent !== label) count.textContent = label;
+  }
+}
+
+function setCamera(mode) {
+  camera = mode;
+  panel.dataset.view = mode;
+  for (const [name, button] of Object.entries(cameraControls)) {
+    button.setAttribute("aria-pressed", String(name === mode));
+  }
+  map.setView(mode);
+  refreshCamera();
 }
 
 async function initialize() {
@@ -161,7 +175,7 @@ async function initialize() {
     return response.json();
   })();
   map = createCanvas(elements.viewport);
-  map.setFollow(follow);
+  map.setView(camera);
   elements.renderer.textContent = "Canvas preview";
   elements.geometry.textContent = data.geometry === "schematic" ? "Schematic streets" : "NYC Open Data roads";
   elements.borough.replaceChildren(...data.scenes.map((item,index) => new Option(item.borough,index)));
@@ -169,10 +183,11 @@ async function initialize() {
   elements.route.addEventListener("change", setRoute);
   elements.speed.addEventListener("change", setRoute);
   elements.start.addEventListener("click", replay);
-  elements.drive.addEventListener("click", () => setCamera(true));
-  elements.view.addEventListener("click", () => setCamera(false));
+  for (const [mode, button] of Object.entries(cameraControls)) {
+    button.addEventListener("click", () => setCamera(mode));
+  }
   setBorough(data);
-  for (const name of ["borough", "route", "start", "view", "drive"]) elements[name].disabled = false;
+  for (const name of ["borough", "route", "start", "view", "drive", "traffic"]) elements[name].disabled = false;
   if (!inline) fetch("./api/health").then(async response => {
     if (response.ok && (await response.text()).trim() === "boroughsignal-rust") {
       useRust = true;
@@ -183,11 +198,11 @@ async function initialize() {
     try {
       const THREE = await import("./vendor/three.module.min.js");
       const next = createThree(elements.viewport, THREE);
-      next.setFollow(follow);
+      next.setView(camera);
       next.load(scene, route);
-      next.update(position, progressValue);
       map.dispose();
       map = next;
+      refreshCamera();
       elements.renderer.textContent = "Three.js";
     } catch (error) {
       console.warn("WebGL preview fell back to Canvas.", error);
